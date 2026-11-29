@@ -1,157 +1,68 @@
 {
-  "questions": [
-    {"id":"mamalia-01","topic":"mamalia","question":{"id":"Apa ciri yang digunakan mamalia untuk memberi makan anaknya?","en":"What feature do mammals use to feed their young?"},"options":{"A":{"id":"Kelenjar susu","en":"Mammary glands"},"B":{"id":"Insang","en":"Gills"},"C":{"id":"Bulu sayap","en":"Flight feathers"}},"correct_option_id":"A","explanation":{"id":"Mamalia memiliki kelenjar susu yang menghasilkan susu untuk anaknya.","en":"Mammals have mammary glands that produce milk for their young."}},
-    {"id":"mamalia-02","topic":"mamalia","question":{"id":"Organ utama apakah yang digunakan paus untuk bernapas?","en":"Which main organs do whales use to breathe?"},"options":{"A":{"id":"Insang","en":"Gills"},"B":{"id":"Paru-paru","en":"Lungs"},"C":{"id":"Trakea serangga","en":"An insect tracheal system"}},"correct_option_id":"B","explanation":{"id":"Paus adalah mamalia. Paus mengambil udara dengan paru-paru melalui lubang sembur dan harus naik ke permukaan.","en":"Whales are mammals. They breathe air with lungs through a blowhole and must surface."}},
-    {"id":"mamalia-03","topic":"mamalia","question":{"id":"Platipus termasuk mamalia meskipun bertelur karena...","en":"A platypus is a mammal even though it lays eggs because it..."},"options":{"A":{"id":"Menyusui anaknya dengan susu","en":"Feeds its young with milk"},"B":{"id":"Memiliki bulu sayap","en":"Has flight feathers"},"C":{"id":"Bernapas dengan insang saat dewasa","en":"Breathes with gills as an adult"}},"correct_option_id":"A","explanation":{"id":"Platipus adalah mamalia bertelur (monotremata); betina tetap menghasilkan susu untuk anaknya.","en":"The platypus is an egg-laying mammal (a monotreme); females still produce milk for their young."}},
-    {"id":"mamalia-04","topic":"mamalia","question":{"id":"Kelelawar dikelompokkan sebagai mamalia karena...","en":"Why are bats classified as mammals?"},"options":{"A":{"id":"Memiliki rambut dan menyusui anaknya","en":"They have hair and feed their young milk"},"B":{"id":"Memiliki sisik kering","en":"They have dry scales"},"C":{"id":"Memiliki enam kaki","en":"They have six legs"}},"correct_option_id":"A","explanation":{"id":"Kelelawar memiliki rambut dan kelenjar susu. Sayapnya adalah modifikasi anggota gerak depan, bukan ciri burung.","en":"Bats have hair and mammary glands. Their wings are modified forelimbs, not bird wings."}},
-    {"id":"mamalia-05","topic":"mamalia","question":{"id":"Sebagian besar mamalia menjaga suhu tubuhnya dengan cara...","en":"How do most mammals regulate their body temperature?"},"options":{"A":{"id":"Mengandalkan suhu air di sekitarnya","en":"Relying on the surrounding water temperature"},"B":{"id":"Menghasilkan dan mengatur panas tubuh secara internal","en":"Producing and regulating body heat internally"},"C":{"id":"Berjemur saja tanpa pengaturan tubuh","en":"Basking only, without internal regulation"}},"correct_option_id":"B","explanation":{"id":"Mamalia umumnya endoterm, sehingga proses tubuh membantu menjaga suhu tetap relatif stabil.","en":"Mammals are generally endothermic, so body processes help keep their temperature relatively stable."}},
-    {"id":"aves-01","topic":"aves","question":{"id":"Struktur khas yang menutupi tubuh burung adalah...","en":"What characteristic structure covers a bird's body?"},"options":{"A":{"id":"Bulu","en":"Feathers"},"B":{"id":"Rambut","en":"Hair"},"C":{"id":"Sisik basah","en":"Moist scales"}},"correct_option_id":"A","explanation":{"id":"Bulu merupakan ciri khas burung dan membantu dalam isolasi, perlindungan, serta pada banyak spesies untuk terbang.","en":"Feathers are unique to birds and help with insulation and protection; in many species they also aid flight."}},
-    {"id":"aves-02","topic":"aves","question":{"id":"Apa peran pundi-pundi udara pada sistem pernapasan burung?","en":"What is the role of air sacs in a bird's respiratory system?"},"options":{"A":{"id":"Membantu aliran udara melalui paru-paru","en":"They help move air through the lungs"},"B":{"id":"Menggantikan fungsi bulu","en":"They replace the function of feathers"},"C":{"id":"Mencerna makanan di paruh","en":"They digest food in the beak"}},"correct_option_id":"A","explanation":{"id":"Pundi-pundi udara membantu mengalirkan udara melalui paru-paru burung; pertukaran gas terutama berlangsung di paru-paru.","en":"Air sacs help move air through a bird's lungs; gas exchange takes place mainly in the lungs."}},
-    {"id":"aves-03","topic":"aves","question":{"id":"Bentuk paruh burung paling erat berkaitan dengan...","en":"A bird's beak shape is most closely related to its..."},"options":{"A":{"id":"Jenis makanan dan cara mendapatkannya","en":"Food type and how it is obtained"},"B":{"id":"Jumlah tulang pada kakinya","en":"Number of bones in its legs"},"C":{"id":"Suhu air tempatnya hidup","en":"Temperature of the water where it lives"}},"correct_option_id":"A","explanation":{"id":"Paruh beragam bentuknya sesuai makanan dan cara makan, misalnya paruh kuat pemecah biji atau paruh panjang pengisap nektar.","en":"Beaks vary with diet and feeding method, such as strong seed-cracking beaks or long nectar-feeding beaks."}},
-    {"id":"aves-04","topic":"aves","question":{"id":"Bagian telur burung yang membantu melindungi embrio dan mengurangi kehilangan air adalah...","en":"Which part of a bird's egg protects the embryo and helps reduce water loss?"},"options":{"A":{"id":"Cangkang","en":"The shell"},"B":{"id":"Bulu sayap","en":"A flight feather"},"C":{"id":"Paruh","en":"The beak"}},"correct_option_id":"A","explanation":{"id":"Cangkang telur burung memberi perlindungan fisik dan membantu mengurangi penguapan, sementara pori-porinya memungkinkan pertukaran gas.","en":"A bird's eggshell provides physical protection and reduces water loss while its pores allow gas exchange."}},
-    {"id":"aves-05","topic":"aves","question":{"id":"Mengapa penguin tetap termasuk Aves meskipun tidak dapat terbang?","en":"Why are penguins still birds even though they cannot fly?"},"options":{"A":{"id":"Tubuhnya berbulu dan memiliki ciri dasar burung","en":"They have feathers and fundamental bird characteristics"},"B":{"id":"Hidup di air asin","en":"They live in salt water"},"C":{"id":"Memiliki insang sepanjang hidup","en":"They have gills throughout life"}},"correct_option_id":"A","explanation":{"id":"Kemampuan terbang bukan syarat menjadi burung. Penguin memiliki bulu dan ciri anatomi burung, dengan sayap yang beradaptasi untuk berenang.","en":"Flight is not required for an animal to be a bird. Penguins have feathers and bird anatomy, with wings adapted for swimming."}},
-    {"id":"reptilia-01","topic":"reptilia","question":{"id":"Kulit reptil yang kering dan bersisik terutama membantu...","en":"What does the dry, scaly skin of reptiles mainly help them do?"},"options":{"A":{"id":"Mengurangi kehilangan air","en":"Reduce water loss"},"B":{"id":"Menyerap oksigen seperti insang","en":"Absorb oxygen like gills"},"C":{"id":"Menghasilkan susu","en":"Produce milk"}},"correct_option_id":"A","explanation":{"id":"Lapisan kulit berkeratin membantu membatasi penguapan sehingga reptil lebih sesuai hidup di darat.","en":"The keratinized skin helps limit evaporation, making reptiles better suited to life on land."}},
-    {"id":"reptilia-02","topic":"reptilia","question":{"id":"Reptil disebut ektoterm karena...","en":"Why are reptiles called ectotherms?"},"options":{"A":{"id":"Suhu tubuhnya banyak dipengaruhi lingkungan","en":"Their body temperature is strongly influenced by the environment"},"B":{"id":"Tidak membutuhkan energi","en":"They do not need energy"},"C":{"id":"Selalu hidup di air","en":"They always live in water"}},"correct_option_id":"A","explanation":{"id":"Reptil mengandalkan sumber panas lingkungan, misalnya berjemur, untuk mengatur suhu tubuhnya.","en":"Reptiles rely on environmental heat, such as sunlight, to regulate their body temperature."}},
-    {"id":"reptilia-03","topic":"reptilia","question":{"id":"Bagaimana ular dewasa mengambil oksigen dari udara?","en":"How does an adult snake obtain oxygen from the air?"},"options":{"A":{"id":"Dengan paru-paru","en":"With lungs"},"B":{"id":"Dengan insang","en":"With gills"},"C":{"id":"Dengan pundi udara seperti burung","en":"With air sacs like a bird"}},"correct_option_id":"A","explanation":{"id":"Ular bernapas dengan paru-paru. Bentuk dan ukuran paru-parunya beradaptasi dengan tubuhnya yang memanjang.","en":"Snakes breathe with lungs. Their lung shape and size are adapted to their elongated bodies."}},
-    {"id":"reptilia-04","topic":"reptilia","question":{"id":"Mengapa telur banyak reptil dapat berkembang di darat?","en":"Why can the eggs of many reptiles develop on land?"},"options":{"A":{"id":"Memiliki selaput dan pelindung yang membantu menjaga embrio","en":"They have membranes and coverings that help protect the embryo"},"B":{"id":"Embrionya tidak memerlukan air sama sekali","en":"Their embryos do not need any water at all"},"C":{"id":"Telurnya bernapas menggunakan insang","en":"Their eggs breathe using gills"}},"correct_option_id":"A","explanation":{"id":"Pada banyak reptil, telur amniotik memiliki selaput dan cangkang atau kulit pelindung yang mengurangi kekeringan dan mendukung perkembangan embrio.","en":"In many reptiles, amniotic eggs have membranes and a shell or protective covering that limits drying and supports embryo development."}},
-    {"id":"reptilia-05","topic":"reptilia","question":{"id":"Proses reptil melepaskan lapisan kulit luarnya disebut...","en":"What is the process of a reptile shedding its outer skin called?"},"options":{"A":{"id":"Ekdisis","en":"Ecdysis"},"B":{"id":"Fotosintesis","en":"Photosynthesis"},"C":{"id":"Penyerbukan","en":"Pollination"}},"correct_option_id":"A","explanation":{"id":"Ekdisis adalah pergantian lapisan luar kulit. Proses ini memungkinkan pertumbuhan dan mengganti kulit yang aus.","en":"Ecdysis is the shedding of the outer skin. It allows growth and replaces worn skin."}},
-    {"id":"amfibi-01","topic":"amfibi","question":{"id":"Kecebong katak umumnya bernapas menggunakan...","en":"What do frog tadpoles generally use to breathe?"},"options":{"A":{"id":"Insang","en":"Gills"},"B":{"id":"Bulu","en":"Feathers"},"C":{"id":"Paru-paru burung","en":"Bird air sacs"}},"correct_option_id":"A","explanation":{"id":"Kecebong hidup di air dan umumnya menggunakan insang; saat berkembang menjadi katak, sistem pernapasannya berubah.","en":"Tadpoles live in water and generally use gills; their respiratory system changes as they develop into frogs."}},
-    {"id":"amfibi-02","topic":"amfibi","question":{"id":"Kulit amfibi harus tetap lembap karena membantu...","en":"Why must amphibian skin stay moist?"},"options":{"A":{"id":"Pertukaran gas dan penyerapan air","en":"Gas exchange and water absorption"},"B":{"id":"Membentuk bulu baru","en":"Growing new feathers"},"C":{"id":"Mengunyah makanan","en":"Chewing food"}},"correct_option_id":"A","explanation":{"id":"Kulit amfibi yang tipis dan permeabel dapat berperan dalam pertukaran gas dan keseimbangan air.","en":"Thin, permeable amphibian skin can contribute to gas exchange and water balance."}},
-    {"id":"amfibi-03","topic":"amfibi","question":{"id":"Pada banyak katak, pembuahan telur biasanya terjadi...","en":"In many frogs, where does fertilization usually occur?"},"options":{"A":{"id":"Di luar tubuh induk, di lingkungan berair","en":"Outside the parent's body, in water"},"B":{"id":"Di dalam cangkang keras setelah menetas","en":"Inside a hard shell after hatching"},"C":{"id":"Di dalam daun melalui fotosintesis","en":"Inside a leaf through photosynthesis"}},"correct_option_id":"A","explanation":{"id":"Banyak katak melakukan pembuahan eksternal: telur dan sperma dilepaskan ke air. Strategi reproduksi berbeda pada sebagian amfibi.","en":"Many frogs use external fertilization: eggs and sperm are released into water. Reproductive strategies differ in some amphibians."}},
-    {"id":"amfibi-04","topic":"amfibi","question":{"id":"Perubahan dari kecebong menjadi katak dewasa disebut...","en":"What is the transformation from tadpole to adult frog called?"},"options":{"A":{"id":"Metamorfosis","en":"Metamorphosis"},"B":{"id":"Ekdisis","en":"Ecdysis"},"C":{"id":"Penyerbukan","en":"Pollination"}},"correct_option_id":"A","explanation":{"id":"Metamorfosis adalah perubahan bentuk dan fungsi tubuh selama perkembangan, termasuk perubahan alat gerak dan pernapasan.","en":"Metamorphosis is a change in body form and function during development, including changes in locomotion and breathing."}},
-    {"id":"amfibi-05","topic":"amfibi","question":{"id":"Mengapa keberadaan amfibi dapat membantu memantau kualitas lingkungan?","en":"Why can amphibians help monitor environmental quality?"},"options":{"A":{"id":"Kulitnya permeabel sehingga peka terhadap perubahan lingkungan","en":"Their permeable skin makes them sensitive to environmental changes"},"B":{"id":"Mereka tidak berinteraksi dengan lingkungannya","en":"They do not interact with their environment"},"C":{"id":"Mereka hanya hidup di gurun kering","en":"They live only in dry deserts"}},"correct_option_id":"A","explanation":{"id":"Kulit yang permeabel dan ketergantungan banyak spesies pada habitat air dan darat membuat amfibi peka terhadap sejumlah gangguan lingkungan.","en":"Permeable skin and many species' reliance on both aquatic and terrestrial habitats make amphibians sensitive to some environmental disturbances."}},
-    {"id":"pisces-01","topic":"pisces","question":{"id":"Ikan menggunakan insang untuk...","en":"What do fish use their gills for?"},"options":{"A":{"id":"Mengambil oksigen terlarut dari air","en":"Taking dissolved oxygen from water"},"B":{"id":"Menyerap sinar matahari","en":"Absorbing sunlight"},"C":{"id":"Mengunyah tumbuhan di darat","en":"Chewing plants on land"}},"correct_option_id":"A","explanation":{"id":"Insang menyediakan permukaan pertukaran gas yang mengambil oksigen terlarut saat air mengalir melewatinya.","en":"Gills provide a gas-exchange surface that extracts dissolved oxygen as water flows over it."}},
-    {"id":"pisces-02","topic":"pisces","question":{"id":"Sirip ikan membantu ikan untuk...","en":"How do fins help a fish?"},"options":{"A":{"id":"Bergerak, mengarahkan, dan menjaga kestabilan","en":"Move, steer, and maintain stability"},"B":{"id":"Menghasilkan susu","en":"Produce milk"},"C":{"id":"Mengambil oksigen dari udara dengan paru-paru","en":"Take oxygen from air with lungs"}},"correct_option_id":"A","explanation":{"id":"Sirip yang berbeda membantu menghasilkan dorongan, mengubah arah, dan menstabilkan tubuh di air.","en":"Different fins help generate thrust, change direction, and stabilize the body in water."}},
-    {"id":"pisces-03","topic":"pisces","question":{"id":"Garis lateral pada banyak ikan berguna untuk mendeteksi...","en":"What can the lateral line in many fish detect?"},"options":{"A":{"id":"Getaran dan gerakan air di sekitarnya","en":"Vibrations and water movements nearby"},"B":{"id":"Warna daun di udara","en":"Leaf colors in the air"},"C":{"id":"Kadar gula di dalam tanah","en":"Sugar levels in soil"}},"correct_option_id":"A","explanation":{"id":"Garis lateral adalah sistem sensor yang merasakan gerakan dan getaran air, membantu ikan merespons lingkungan.","en":"The lateral line is a sensory system that detects water movement and vibrations, helping fish respond to their surroundings."}},
-    {"id":"pisces-04","topic":"pisces","question":{"id":"Pada banyak ikan bertulang sejati, gelembung renang membantu...","en":"In many bony fish, what does the swim bladder help with?"},"options":{"A":{"id":"Mengatur daya apung","en":"Controlling buoyancy"},"B":{"id":"Mencerna makanan","en":"Digesting food"},"C":{"id":"Membentuk sisik","en":"Forming scales"}},"correct_option_id":"A","explanation":{"id":"Gelembung renang membantu banyak ikan bertulang sejati mempertahankan kedalaman tanpa terus berenang. Tidak semua ikan memilikinya.","en":"The swim bladder helps many bony fish maintain depth without constant swimming. Not all fish have one."}},
-    {"id":"pisces-05","topic":"pisces","question":{"id":"Dalam jaring makanan perairan, ikan dapat berperan sebagai...","en":"What role can fish play in an aquatic food web?"},"options":{"A":{"id":"Pemakan organisme kecil sekaligus mangsa predator","en":"Consumers of small organisms and prey for predators"},"B":{"id":"Penghasil cahaya matahari","en":"Producers of sunlight"},"C":{"id":"Pengganti seluruh tumbuhan air","en":"Replacements for all aquatic plants"}},"correct_option_id":"A","explanation":{"id":"Banyak ikan memakan plankton atau hewan kecil dan menjadi makanan bagi ikan lebih besar, burung, atau predator lainnya.","en":"Many fish eat plankton or small animals and serve as food for larger fish, birds, and other predators."}},
-    {"id":"invertebrata-01","topic":"invertebrata","question":{"id":"Eksoskeleton serangga umumnya tersusun terutama dari...","en":"What is the insect exoskeleton mainly made of?"},"options":{"A":{"id":"Kitin","en":"Chitin"},"B":{"id":"Klorofil","en":"Chlorophyll"},"C":{"id":"Kambium","en":"Cambium"}},"correct_option_id":"A","explanation":{"id":"Eksoskeleton serangga mengandung kitin dan membantu melindungi serta menopang tubuhnya.","en":"An insect exoskeleton contains chitin and helps protect and support its body."}},
-    {"id":"invertebrata-02","topic":"invertebrata","question":{"id":"Berapa jumlah kaki serangga dewasa yang khas?","en":"How many legs does a typical adult insect have?"},"options":{"A":{"id":"Enam","en":"Six"},"B":{"id":"Delapan","en":"Eight"},"C":{"id":"Sepuluh","en":"Ten"}},"correct_option_id":"A","explanation":{"id":"Serangga dewasa memiliki tiga pasang kaki, yaitu enam kaki, yang melekat pada bagian dada.","en":"Adult insects have three pairs of legs—six legs—attached to the thorax."}},
-    {"id":"invertebrata-03","topic":"invertebrata","question":{"id":"Cacing tanah membantu ekosistem tanah dengan cara...","en":"How do earthworms help soil ecosystems?"},"options":{"A":{"id":"Menguraikan bahan organik dan menggemburkan tanah","en":"Breaking down organic matter and loosening soil"},"B":{"id":"Menghasilkan biji tumbuhan","en":"Producing plant seeds"},"C":{"id":"Mengubah oksigen menjadi cahaya","en":"Turning oxygen into light"}},"correct_option_id":"A","explanation":{"id":"Cacing tanah memakan bahan organik dan membuat liang yang membantu pencampuran serta aerasi tanah.","en":"Earthworms consume organic matter and make burrows that help mix and aerate soil."}},
-    {"id":"invertebrata-04","topic":"invertebrata","question":{"id":"Lebah membantu reproduksi tumbuhan berbunga terutama melalui...","en":"How do bees mainly help flowering plants reproduce?"},"options":{"A":{"id":"Memindahkan serbuk sari antarbunga","en":"Moving pollen between flowers"},"B":{"id":"Membuat akar tumbuhan","en":"Making plant roots"},"C":{"id":"Mengubah daun menjadi tanah","en":"Turning leaves into soil"}},"correct_option_id":"A","explanation":{"id":"Saat mengunjungi bunga untuk mencari makanan, lebah dapat membawa serbuk sari ke bagian bunga lain dan membantu penyerbukan.","en":"When visiting flowers for food, bees can carry pollen to another flower part and help pollination."}},
-    {"id":"invertebrata-05","topic":"invertebrata","question":{"id":"Manakah pernyataan yang tepat tentang cangkang moluska?","en":"Which statement about mollusk shells is accurate?"},"options":{"A":{"id":"Banyak moluska memilikinya, tetapi tidak semua","en":"Many mollusks have one, but not all do"},"B":{"id":"Semua moluska memiliki tulang belakang","en":"All mollusks have a backbone"},"C":{"id":"Cangkang moluska terbuat dari bulu","en":"Mollusk shells are made of feathers"}},"correct_option_id":"A","explanation":{"id":"Banyak moluska seperti siput memiliki cangkang, tetapi kelompok seperti gurita tidak memiliki cangkang luar.","en":"Many mollusks, such as snails, have shells, but groups such as octopuses lack an external shell."}}
-  ],
   "chapters": [
     {
       "id": 1,
-      "title": "Kuis Mengenal Kelompok Hewan",
+      "title": "Kuis A. Klasifikasi Hewan",
       "questions": [
         {
           "id": 1,
-          "question": "Kelompok hewan yang memiliki kelenjar susu dan melahirkan anaknya disebut apa?",
-          "options": ["Reptilia", "Mamalia", "Aves", "Amfibia"],
+          "question": "Saat melakukan eksplorasi di lingkungan UNESA, kamu menemukan seekor rusa. Berdasarkan klasifikasinya, rusa termasuk kelompok hewan apa?",
+          "options": [
+            "Reptilia",
+            "Mamalia",
+            "Amfibi",
+            "Aves"
+          ],
           "correct_answer": "Mamalia",
-          "explanation": "Mamalia adalah vertebrata berdarah panas yang dicirikan dengan keberadaan kelenjar susu (glandula mammae) untuk menyusui anaknya, serta tubuh yang umumnya ditutupi rambut."
+          "explanation": "Rusa termasuk kelompok Mamalia karena memiliki rambut, bernapas menggunakan paru-paru, dan betina menyusui anaknya menggunakan kelenjar susu."
         },
         {
           "id": 2,
-          "question": "Manakah di antara hewan berikut yang termasuk dalam kelompok Aves?",
-          "options": ["Kelelawar", "Burung Gereja", "Katak Pohon", "Kadal Kebun"],
-          "correct_answer": "Burung Gereja",
-          "explanation": "Burung gereja termasuk kelompok Aves karena tubuhnya ditutupi bulu, memiliki paruh tanpa gigi, bertelur, dan bersayap. Kelelawar adalah mamalia terbang."
+          "question": "Merak Jawa dan angsa termasuk kelompok Aves. Apa ciri utama yang membedakan kelompok Aves dari kelompok hewan lainnya?",
+          "options": [
+            "Memiliki kulit lembap",
+            "Menyusui anaknya",
+            "Bernapas menggunakan insang",
+            "Memiliki bulu, paruh, dan sayap"
+          ],
+          "correct_answer": "Memiliki bulu, paruh, dan sayap",
+          "explanation": "Aves merupakan kelompok burung yang memiliki ciri khas berupa tubuh yang ditutupi bulu, memiliki paruh, serta anggota gerak depan yang umumnya berupa sayap."
         },
         {
           "id": 3,
-          "question": "Ciri khas kulit hewan reptilia yang membedakannya dari amfibi adalah...",
-          "options": ["Selalu lembap dan berlendir", "Ditutupi sisik kering dari zat tanduk (keratin)", "Ditutupi bulu halus", "Memiliki kelenjar keringat aktif"],
-          "correct_answer": "Ditutupi sisik kering dari zat tanduk (keratin)",
-          "explanation": "Kulit reptil ditutupi sisik kering berbahan keratin yang berfungsi mencegah dehidrasi atau kehilangan air dari tubuh di lingkungan darat."
+          "question": "Saat mengamati iguana, kamu melihatnya sedang berjemur di bawah sinar matahari. Mengapa iguana melakukan hal tersebut?",
+          "options": [
+            "Untuk membantu menghangatkan tubuhnya",
+            "Untuk mengubah warna kulit secara permanen",
+            "Untuk menghasilkan makanan",
+            "Untuk membantu pertumbuhan sayap"
+          ],
+          "correct_answer": "Untuk membantu menghangatkan tubuhnya",
+          "explanation": "Iguana termasuk reptil yang bersifat ektoterm, sehingga suhu tubuhnya dipengaruhi oleh lingkungan. Berjemur membantu iguana meningkatkan suhu tubuh agar dapat beraktivitas dengan optimal."
         },
         {
           "id": 4,
-          "question": "Amfibia seperti katak pada masa larva (kecebong) bernapas menggunakan...",
-          "options": ["Paru-paru", "Trakea", "Insang", "Pundi-pundi udara"],
-          "correct_answer": "Insang",
-          "explanation": "Saat berupa kecebong di air, amfibi bernapas dengan insang. Setelah bermetamorfosis menjadi katak dewasa, alat pernapasan utamanya beralih ke paru-paru dan permukaan kulit lembap."
+          "question": "Jika kamu menemukan katak di sekitar kolam kampus UNESA, katak tersebut termasuk kelompok Amfibi. Kemampuan unik apa yang dimiliki katak?",
+          "options": [
+            "Menyusui anaknya",
+            "Terbang menggunakan sayap",
+            "Bernapas melalui kulitnya",
+            "Memiliki tiga jantung"
+          ],
+          "correct_answer": "Bernapas melalui kulitnya",
+          "explanation": "Katak memiliki kulit yang tipis, lembap, dan permeabel sehingga memungkinkan terjadinya pertukaran gas melalui kulit. Katak juga bernapas menggunakan paru-paru."
         },
         {
           "id": 5,
-          "question": "Kelompok hewan yang tidak memiliki tulang belakang disebut...",
-          "options": ["Vertebrata", "Invertebrata", "Karnivora", "Vivipar"],
-          "correct_answer": "Invertebrata",
-          "explanation": "Invertebrata (atau avertebrata) adalah kelompok besar hewan yang tidak memiliki kolom tulang belakang, seperti serangga, laba-laba, cacing, dan moluska."
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "title": "Kuis Ciri Tubuh, Makanan, & Habitat",
-      "questions": [
-        {
-          "id": 1,
-          "question": "Hewan yang memakan tumbuhan disebut apa?",
-          "options": ["Karnivora", "Herbivora", "Omnivora", "Insektivora"],
-          "correct_answer": "Herbivora",
-          "explanation": "Herbivora merupakan kelompok hewan yang sumber makanan utamanya berasal dari tumbuhan, contohnya sapi, kambing, kelinci, dan ulat pemakan daun."
-        },
-        {
-          "id": 2,
-          "question": "Hewan pemakan daging seperti kucing dan burung hantu memiliki gigi taring tajam untuk...",
-          "options": ["Menggiling serat rumput", "Menyaring plankton air", "Merobek dan mengoyak daging mangsa", "Menghisap cairan nektar"],
-          "correct_answer": "Merobek dan mengoyak daging mangsa",
-          "explanation": "Gigi taring yang runcing dan kokoh pada karnivora beradaptasi secara khusus untuk menembus, mencengkeram, dan mengoyak jaringan daging mangsa."
-        },
-        {
-          "id": 3,
-          "question": "Hewan yang mengonsumsi baik tumbuhan maupun daging hewan lain diklasifikasikan sebagai...",
-          "options": ["Omnivora", "Herbivora", "Karnivora", "Detritivora"],
-          "correct_answer": "Omnivora",
-          "explanation": "Omnivora adalah organisme pemakan segala, memiliki fleksibilitas diet memakan buah/biji-bijian sekaligus serangga atau daging kecil, seperti ayam, bebek, dan tikus."
-        },
-        {
-          "id": 4,
-          "question": "Kaki berselaput pada katak dan bebek berfungsi sebagai adaptasi untuk...",
-          "options": ["Memanjat batang pohon licin", "Berenang dan mendayung di air", "Menggali liang tanah keras", "Mencengkeram mangsa di udara"],
-          "correct_answer": "Berenang dan mendayung di air",
-          "explanation": "Selaput di antara jari-jari kaki memperluas bidang kontak dengan air, bertindak seperti dayung efisien saat hewan berenang."
-        },
-        {
-          "id": 5,
-          "question": "Satwa yang sebagian besar aktivitas hidupnya berlangsung di tajuk pepohonan disebut satwa berhabitat...",
-          "options": ["Akuatik", "Fosorial", "Arboreal", "Bentos"],
-          "correct_answer": "Arboreal",
-          "explanation": "Habitat arboreal merujuk pada kehidupan di pepohonan, contohnya burung kutilang dan bajing yang bersarang serta mencari makan di ranting kanopi."
-        }
-      ]
-    },
-    {
-      "id": 3,
-      "title": "Kuis Keanekaragaman & Konservasi",
-      "questions": [
-        {
-          "id": 1,
-          "question": "Mengapa katak sering disebut sebagai bioindikator kualitas lingkungan perairan?",
-          "options": ["Katak hanya bertelur di air asin", "Kulit katak permeabel dan sangat peka terhadap polutan air", "Katak merupakan pemangsa puncak ekosistem", "Katak tidak membutuhkan oksigen"],
-          "correct_answer": "Kulit katak permeabel dan sangat peka terhadap polutan air",
-          "explanation": "Kulit amfibi yang tipis dan tembus air menyerap zat langsung dari lingkungan. Jika air tercemar limbah atau pestisida, populasi katak akan menurun drastis terlebih dahulu."
-        },
-        {
-          "id": 2,
-          "question": "Peran serangga seperti lebah dan kupu-kupu dalam siklus hidup tanaman berbunga adalah...",
-          "options": ["Sebagai dekomposer pembusuk batang", "Sebagai agen penyerbukan (polinator)", "Sebagai penghasil gas nitrogen", "Sebagai penghambat pertumbuhan biji"],
-          "correct_answer": "Sebagai agen penyerbukan (polinator)",
-          "explanation": "Saat menghisap nektar, serbuk sari menempel pada tubuh serangga dan terbawa ke kepala putik bunga lain, memicu pembuahan dan terbentuknya buah serta biji."
-        },
-        {
-          "id": 3,
-          "question": "Apa dampak negatif utama dari perburuan liar burung di area kampus hijau?",
-          "options": ["Populasi tanaman langsung mati mendadak", "Terjadinya ledakan hama ulat dan serangga perusak tanaman", "Suhu udara kampus langsung turun drastis", "Kadar oksigen berkurang seketika"],
-          "correct_answer": "Terjadinya ledakan hama ulat dan serangga perusak tanaman",
-          "explanation": "Burung pemakan serangga bertindak sebagai pengendali alami populasi hama. Hilangnya burung menyebabkan populasi ulat meningkat tak terkendali dan merusak dedaunan."
-        },
-        {
-          "id": 4,
-          "question": "Salah satu bentuk upaya konservasi satwa yang tepat di lingkungan universitas adalah...",
-          "options": ["Memelihara semua satwa liar dalam kandang sempit", "Menjaga ruang terbuka hijau dan pohon peneduh lokal tetap asri", "Menyemprotkan insektisida kimia dosis tinggi di seluruh taman", "Membasmi sarang lebah dan burung"],
-          "correct_answer": "Menjaga ruang terbuka hijau dan pohon peneduh lokal tetap asri",
-          "explanation": "Konservasi in-situ terbaik di area kampus adalah memelihara habitat alami, menanam pohon peneduh rindang, dan meminimalkan pencemaran lingkungan."
-        },
-        {
-          "id": 5,
-          "question": "Hubungan saling menguntungkan antara burung madu yang memakan nektar dan bunga kembang sepatu disebut simbiosis...",
-          "options": ["Parasitisme", "Komensalisme", "Mutualisme", "Amensalisme"],
-          "correct_answer": "Mutualisme",
-          "explanation": "Simbiosis mutualisme menguntungkan kedua belah pihak: burung madu memperoleh sumber energi berupa nektar manis, sedangkan tanaman dibantu proses penyerbukannya."
+          "question": "Bayangkan kamu menemukan ikan koi dan siput saat mengamati sebuah kolam di UNESA. Apa perbedaan utama antara kedua hewan tersebut?",
+          "options": [
+            "Keduanya tidak memiliki tulang belakang",
+            "Ikan koi memiliki tulang belakang, sedangkan siput tidak",
+            "Siput memiliki tulang belakang, sedangkan ikan koi tidak",
+            "Keduanya termasuk kelompok Mamalia"
+          ],
+          "correct_answer": "Ikan koi memiliki tulang belakang, sedangkan siput tidak",
+          "explanation": "Ikan koi termasuk Vertebrata karena memiliki tulang belakang, sedangkan siput termasuk Invertebrata karena tidak memiliki tulang belakang."
         }
       ]
     }

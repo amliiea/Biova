@@ -4,7 +4,7 @@ Clean form-based login and registration with validation.
 
 import streamlit as st
 from components.icons import render_icon
-from components.navigation import navigate_to, render_back_button
+from components.navigation import navigate_to, render_back_icon_button
 from services.auth_service import authenticate_user, register_user
 from services.config import COLOR_PRIMARY, COLOR_SECONDARY, COLOR_CARD, COLOR_BORDER
 from components.i18n import t, set_language
@@ -22,10 +22,14 @@ def render_login():
         navigate_to("dashboard")
         return
 
-    render_back_button("welcome", t("nav.back"))
+    st.markdown('<div class="biova-login-page-marker" aria-hidden="true"></div>', unsafe_allow_html=True)
+
+    with st.container(key="biova-login-back"):
+        render_back_icon_button("welcome", "btn_login_back", "Kembali ke halaman utama")
+
     st.markdown(
         f'<div class="biova-login-mascot">'
-        f'{render_icon("maskot_BIOVA.png", 112, "biova-login-mascot__image", "Maskot BIOVA")}</div>',
+        f'{render_icon("smile.png", 150, "biova-login-mascot__image", "Maskot BIOVA")}</div>',
         unsafe_allow_html=True,
     )
 
@@ -59,14 +63,24 @@ def render_login():
 
     # Form card
     with st.form("login_form", clear_on_submit=False):
-        _render_field_label("pengguna", t("auth.username"))
+        google_submitted = st.form_submit_button(
+            t("auth.google"),
+            use_container_width=True,
+            type="secondary",
+            key="btn_google_login",
+        )
+
+        st.markdown(
+            f'<div class="biova-login-divider"><span></span><b>{t("auth.or")}</b><span></span></div>',
+            unsafe_allow_html=True,
+        )
+
         username = st.text_input(
             t("auth.username"),
             placeholder=t("auth.username_placeholder"),
             key="login_user",
             label_visibility="collapsed",
         )
-        _render_field_label("kunci", t("auth.password"))
         password = st.text_input(
             t("auth.password"),
             type="password",
@@ -75,20 +89,7 @@ def render_login():
             label_visibility="collapsed",
         )
 
-        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
         submitted = st.form_submit_button(t("auth.login"), use_container_width=True, key="login_submit")
-
-        st.markdown(
-            f'<div class="biova-login-divider"><span></span><b>{t("auth.or")}</b><span></span></div>',
-            unsafe_allow_html=True,
-        )
-
-        google_submitted = st.form_submit_button(
-            t("auth.google"),
-            use_container_width=True,
-            type="secondary",
-            key="btn_google_login",
-        )
 
         if submitted:
             success, user_data, msg = authenticate_user(username, password)
@@ -112,43 +113,26 @@ def render_login():
             except Exception:
                 st.error(t("auth.google_unavailable"))
 
-    # Link to Register
-    col1, col2, col3 = st.columns([1, 8, 1])
-    with col2:
-        st.markdown(
-            f"""
-            <div style="text-align: center; margin-top: 14px; font-size: 13px; color: #555555;">
-                {t("auth.no_account")}
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.button(
-            t("welcome.register"),
-            key="btn_goto_register",
-            use_container_width=True,
-            type="secondary",
-        ):
-            navigate_to("register")
-
-
 def render_register():
     """Renders the Registration screen."""
-    render_back_button("welcome", t("nav.back"))
+    st.markdown('<div class="biova-login-page-marker" aria-hidden="true"></div>', unsafe_allow_html=True)
+
+    with st.container(key="biova-login-back"):
+        render_back_icon_button("welcome", "btn_login_back", "Kembali ke halaman utama")
+
     st.markdown(
-        f'<div style="text-align:center;margin:8px 0 12px;">'
-        f'{render_icon("pengguna", 52, "biova-icon--heading", t("auth.create_account"))}</div>',
+        f'<div class="biova-login-mascot">'
+        f'{render_icon("smile.png", 170, "biova-login-mascot__image", "Maskot BIOVA")}</div>',
         unsafe_allow_html=True,
     )
 
-    # Headlines
     st.markdown(
         f"""
-        <div style="text-align: center; margin-bottom: 20px;">
-            <h2 style="font-size: 22px; font-weight: 800; color: {COLOR_PRIMARY}; margin-bottom: 4px;">
+        <div class="biova-auth-heading">
+            <h2>
                 {t("auth.register_headline")}
             </h2>
-            <p style="font-size: 13px; color: #555555; margin: 0;">
+            <p>
                 {t("auth.register_subtitle")}
             </p>
         </div>
@@ -156,23 +140,19 @@ def render_register():
         unsafe_allow_html=True,
     )
 
-    # Registration Form card
     with st.form("register_form", clear_on_submit=False):
-        _render_field_label("file", "Email")
         email = st.text_input(
             "Email",
             placeholder=t("auth.email_placeholder"),
             key="reg_email",
             label_visibility="collapsed",
         )
-        _render_field_label("pengguna", t("auth.username"))
         username = st.text_input(
             t("auth.username"),
             placeholder=t("auth.username_hint"),
             key="reg_user",
             label_visibility="collapsed",
         )
-        _render_field_label("kunci", t("auth.password"))
         password = st.text_input(
             t("auth.password"),
             type="password",
@@ -181,8 +161,11 @@ def render_register():
             label_visibility="collapsed",
         )
 
-        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-        submitted = st.form_submit_button(t("auth.register"), use_container_width=True)
+        submitted = st.form_submit_button(
+            t("auth.register"),
+            use_container_width=True,
+            key="register_submit",
+        )
 
         if submitted:
             success, msg = register_user(username, email, password)
@@ -192,21 +175,3 @@ def render_register():
             else:
                 st.error(msg)
 
-    # Link to Login
-    col1, col2, col3 = st.columns([1, 8, 1])
-    with col2:
-        st.markdown(
-            f"""
-            <div style="text-align: center; margin-top: 14px; font-size: 13px; color: #555555;">
-                {t("auth.has_account")}
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.button(
-            t("auth.goto_login"),
-            key="btn_goto_login",
-            use_container_width=True,
-            type="secondary",
-        ):
-            navigate_to("login")

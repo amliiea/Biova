@@ -19,39 +19,27 @@ _LEARNING_BUTTON_ICONS = {
 def render_category_card(
     category_id: str,
     title: str,
-    icon: str,
     description: str,
-    action_label: str,
     on_explore_callback=None,
 ):
-    """Render one homepage category with a single action."""
-
+    """Render a category upload card with a dedicated upload action."""
     with st.container(key=f"home-card-{category_id}"):
-        st.markdown(
-            f"""
-            <section class="biova-home-card">
-                <div class="biova-home-card__head">
-                    <div class="biova-home-card__illustration">
-                        {render_icon(icon, 125, "biova-icon--category", title)}
-                    </div>
-                    <div class="biova-home-card__title">
-                        <h3>{html.escape(title)}</h3>
-                        <p>{html.escape(description)}</p>
-                    </div>
-                </div>
-            </section>
-            """,
-            unsafe_allow_html=True,
+        illustration = "maskot_BIOVA.png" if category_id == "hewan" else "tumbuhan"
+        illustration_alt = "Ilustrasi katak BIOVA" if category_id == "hewan" else "Ilustrasi tunas tanaman"
+        st.html(render_icon(illustration, 62, "biova-home-category-art", illustration_alt))
+        st.html(
+            f'<div class="biova-home-category-copy">'
+            f'<h3>{html.escape(title)}</h3>'
+            f'<p>{html.escape(description)}</p>'
+            "</div>"
         )
-
-        with st.container(key=f"home-card-actions-{category_id}"):
-            if st.button(
-                action_label,
-                key=f"home_explore_{category_id}",
-                width="stretch",
-            ):
-                if on_explore_callback:
-                    on_explore_callback(category_id)
+        if st.button(
+            t("home.upload_image"),
+            key=f"home_explore_{category_id}",
+            icon=":material/upload:",
+            width="content",
+        ) and on_explore_callback:
+            on_explore_callback(category_id)
 
 
 def render_learning_category_card(
@@ -61,12 +49,13 @@ def render_learning_category_card(
     description: str,
     actions: Sequence[
         tuple[str, str, str, Callable[[], None]]
+        | tuple[str, str, str, Callable[[], None], bool]
     ],
 ):
     """Render category learning actions."""
 
     with st.container(key=f"learn-card-{category_id}"):
-        st.markdown(
+        st.html(
             f"""
             <div class="biova-learn-card__header">
                 <div class="biova-learn-card__illustration">
@@ -77,12 +66,13 @@ def render_learning_category_card(
                     <p>{html.escape(description)}</p>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
         with st.container(key=f"learn-actions-{category_id}"):
-            for action_icon, label, key, callback in actions:
+            for action in actions:
+                action_icon, label, key, callback = action[:4]
+                disabled = bool(action[4]) if len(action) > 4 else False
                 icon_name = _LEARNING_BUTTON_ICONS.get(
                     action_icon,
                     ":material/arrow_forward:",
@@ -93,63 +83,19 @@ def render_learning_category_card(
                     key=key,
                     width="stretch",
                     icon=icon_name,
+                    disabled=disabled,
                 ):
                     callback()
 
 
 def render_panorama_banner(on_click_callback=None):
-    """Render Panorama with separated copy and illustration."""
-
+    """Render the simple, full-width panorama action button."""
     with st.container(key="biova-panorama-banner"):
-        copy_column, art_column = st.columns(
-            [1, 0.9],
-            gap="medium",
-            vertical_alignment="center",
-        )
-
-        with copy_column:
-            with st.container(key="biova-panorama-copy"):
-                st.markdown(
-                    f"""
-                    <div class="biova-panorama-text">
-                        <div
-                            class="biova-panorama-title"
-                            role="heading"
-                            aria-level="2"
-                        >
-                            {html.escape(t("panorama.title"))}
-                        </div>
-                        <div class="biova-panorama-description">
-                            {html.escape(t("panorama.description"))}
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-                if st.button(
-                    t("panorama.start"),
-                    key="btn_dash_panorama",
-                    width="content",
-                ):
-                    if on_click_callback:
-                        on_click_callback()
-
-        with art_column:
-            st.markdown(
-                """
-                <div class="biova-panorama-art" aria-hidden="true">
-                    <span class="biova-panorama-art__sun"></span>
-                    <span class="
-                        biova-panorama-art__ridge
-                        biova-panorama-art__ridge--back">
-                    </span>
-                    <span class="
-                        biova-panorama-art__ridge
-                        biova-panorama-art__ridge--front">
-                    </span>
-                    <span class="biova-panorama-art__water"></span>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+        label = t("panorama.title")
+        if st.button(
+            label,
+            key="btn_dash_panorama",
+            width="stretch",
+            icon=":material/image:",
+        ) and on_click_callback:
+            on_click_callback()

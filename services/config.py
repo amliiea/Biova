@@ -31,12 +31,9 @@ os.environ.setdefault("KERAS_HOME", str(BASE_DIR / ".keras"))
 os.environ.setdefault("MPLCONFIGDIR", str(BASE_DIR / ".matplotlib"))
 os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 
-# Database configuration
-DB_PATH = DATA_DIR / "biova.db"
-
 # Color Palette (consistent with design system)
-COLOR_BG = "#F8F5E8"
-COLOR_CARD = "#FFFFFF"
+COLOR_BG = "#E1E2DD"
+COLOR_CARD = "#F9F7EB"
 COLOR_PRIMARY = "#203E30"
 COLOR_SECONDARY = "#558B65"
 COLOR_HIGHLIGHT = "#C8E6A0"

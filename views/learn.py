@@ -4,9 +4,10 @@ Matches GAMIFIKASI.png with 'Ayo, Belajar Bersama!', Hewan & Tumbuhan cards, and
 
 import streamlit as st
 from components.header import render_header
-from components.navigation import navigate_to, render_back_button, render_bottom_nav
+from components.navigation import navigate_to, render_bottom_nav
 from components.cards import render_learning_category_card
 from services.quiz_service import initialize_quiz_session
+from services.game_service import is_quiz_completed
 from components.i18n import t
 
 
@@ -18,32 +19,27 @@ def render_learn():
         return
 
     render_header(show_stars=True)
-    render_back_button(
-        "dashboard",
-        compact=True,
-        key="btn_back_learn_home",
-    )
+
+    def quiz_is_done(category: str) -> bool:
+        local_completed = st.session_state.get("completed_quizzes", {})
+        if local_completed.get(f"{int(user['id'])}:{category}"):
+            return True
+        try:
+            return is_quiz_completed(user["id"], category)
+        except Exception:
+            return False
+
+    completed_animals = quiz_is_done("hewan")
+    completed_plants = quiz_is_done("tumbuhan")
 
     st.markdown(
         f"""
         <div class="biova-page-heading">
             <h2>{t("learn.title")}</h2>
-            <p>{t("learn.subtitle")}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    selected_category = st.session_state.get(
-        "selected_category",
-        st.session_state.get("learning_category", "hewan"),
-    )
-    selected_title = t("category.plants") if selected_category == "tumbuhan" else t("category.animals")
-    st.markdown(
-        f'<div class="biova-selection-pill">'
-        f'{t("learn.selected_category").format(category=selected_title)}</div>',
-        unsafe_allow_html=True,
-    )
-
     # Function to start lesson or quiz
     def start_learning(category: str, mode: str):
         if mode == "materi":
@@ -53,11 +49,10 @@ def render_learn():
             st.session_state["lesson_detail_mode"] = False
             navigate_to("lesson")
         elif mode == "kuis":
+            if quiz_is_done(category):
+                return
             initialize_quiz_session(category, st.session_state)
             navigate_to("quiz")
-        else:
-            st.session_state["selected_category"] = category
-            navigate_to("scan")
 
     with st.container(key="biova-learning-categories"):
         animal_column, plant_column = st.columns(2, gap="small")
@@ -69,8 +64,7 @@ def render_learn():
                 description=t("learn.animal_description"),
                 actions=(
                     ("ensiklopedia", t("learn.animal_material"), "btn_materi_hewan", lambda: start_learning("hewan", "materi")),
-                    ("cek", t("learn.animal_quiz"), "btn_kuis_hewan", lambda: start_learning("hewan", "kuis")),
-                    ("riset", t("scan.identify"), "btn_identify_hewan", lambda: start_learning("hewan", "identify")),
+                    ("cek", t("learn.completed") if completed_animals else t("learn.animal_quiz"), "btn_kuis_hewan", lambda: start_learning("hewan", "kuis"), completed_animals),
                 ),
             )
         with plant_column:
@@ -81,8 +75,7 @@ def render_learn():
                 description=t("learn.plant_description"),
                 actions=(
                     ("ensiklopedia", t("learn.plant_material"), "btn_materi_tumbuhan", lambda: start_learning("tumbuhan", "materi")),
-                    ("cek", t("learn.plant_quiz"), "btn_kuis_tumbuhan", lambda: start_learning("tumbuhan", "kuis")),
-                    ("riset", t("scan.identify"), "btn_identify_tumbuhan", lambda: start_learning("tumbuhan", "identify")),
+                    ("cek", t("learn.completed") if completed_plants else t("learn.plant_quiz"), "btn_kuis_tumbuhan", lambda: start_learning("tumbuhan", "kuis"), completed_plants),
                 ),
             )
 

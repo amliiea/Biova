@@ -8,8 +8,7 @@
           "name": "Mamalia",
           "class_badge": "Kelas: Mamalia",
           "scientific_name": "Mammalia",
-          "icon": "🐾",
-          "description": "Mamalia merupakan kelompok vertebrata berdarah panas yang merawat anaknya dengan menyusui melalui kelenjar mamae. Di area hijau kampus UNESA, mamalia kecil seperti tupai kelapa dan kelelawar malam kerap terlihat melintas di kanopi pepohonan tinggi.",
+          "description": "Mamalia adalah kelompok hewan bertulang belakang yang umumnya memiliki tubuh berambut, kelenjar susu untuk menyusui anaknya, serta bernapas menggunakan paru-paru. Sebagai hewan berdarah panas, mamalia mampu menjaga suhu tubuhnya tetap stabil sehingga dapat beradaptasi dengan baik di berbagai lingkungan, mulai dari daratan hingga perairan.",
           "characteristics": "Memiliki rambut pada tubuh, bernapas dengan paru-paru, melahirkan anak (vivipar), dan memiliki daun telinga.",
           "habitat": "Arboreal (pepohonan kanopi kampus) dan lingkungan terestrial sekitar taman.",
           "food": "Buah-buahan, biji, serangga, dan pucuk daun muda.",
@@ -21,8 +20,7 @@
           "name": "Aves (Burung)",
           "class_badge": "Kelas: Aves",
           "scientific_name": "Aves",
-          "icon": "🕊️",
-          "description": "Aves adalah vertebrata bertelur yang tubuhnya ditutupi bulu aerodinamis dan memiliki sepasang sayap. Burung gereja (Passer montanus) dan burung kutilang adalah penghuni tetap yang sering berkicau di pagi hari di sekitar gedung rektorat dan fakultas UNESA.",
+          "description": "Aves adalah kelompok hewan berbulu dan bersayap yang berkembang biak dengan cara bertelur (ovipar) serta bernapas menggunakan paru-paru. Bentuk paruh pada kelompok burung ini sangat beragam karena menyesuaikan jenis makanannya, mulai dari biji-bijian hingga ikan. Contoh spesiesnya antara lain angsa, bebek, hingga merak Jawa yang jantannya memamerkan bulu ekor indah untuk menarik perhatian betina.",
           "characteristics": "Berdarah panas (endoterm), memiliki paruh berkeratin tanpa gigi, tulang berongga ringan, dan kantung udara pernapasan.",
           "habitat": "Tajuk pohon peneduh, tiang listrik, atap gedung kampus, dan semak taman.",
           "food": "Biji-bijian liar, bulir padi, serangga kecil, dan nektar bunga.",
@@ -34,8 +32,7 @@
           "name": "Reptilia (Hewan Melata)",
           "class_badge": "Kelas: Reptilia",
           "scientific_name": "Reptilia",
-          "icon": "🦎",
-          "description": "Reptil merupakan kelompok hewan ektotermik (berdarah dingin) yang bergerak secara melata dan kulitnya dilindungi oleh sisik kering. Cecak tembok dan kadal kebun sering terlihat berjemur di dinding bebatuan taman kampus UNESA untuk menaikkan suhu tubuh.",
+          "description": "Reptilia adalah kelompok hewan bertulang belakang yang memiliki kulit kering bersisik, bernapas menggunakan paru-paru, dan umumnya berkembang biak dengan cara bertelur. Sebagai hewan berdarah dingin, suhu tubuh reptil dipengaruhi oleh lingkungan sekitarnya sehingga sering berjemur untuk mengatur panas tubuh dan beradaptasi di habitat darat maupun perairan.",
           "characteristics": "Kulit bersisik keratin, bernapas menggunakan paru-paru, berkembang biak dengan bertelur (ovipar) bercangkang liat.",
           "habitat": "Dinding bebatuan, celah gedung, serasah dedaunan kering, dan batang pohon taman.",
           "food": "Nyamuk, laron, ngengat, dan serangga tanah kecil.",
@@ -47,8 +44,7 @@
           "name": "Amfibia (Hewan Dua Alam)",
           "class_badge": "Kelas: Amfibia",
           "scientific_name": "Amphibia",
-          "icon": "🐸",
-          "description": "Amfibi adalah vertebrata yang menjalani dua fase kehidupan unik: fase akuatik berinsang saat kecebong dan fase terestrial berparu-paru saat dewasa. Katak sawah (Fejervarya cancrivora) dan kodok puru banyak menghuni area kolam resapan dan selokan kampus UNESA.",
+          "description": "Amfibi adalah kelompok hewan bertulang belakang yang memiliki kulit lembap dan mampu hidup di dua alam, yakni perairan dan daratan. Sebagian besar anggotanya mengalami metamorfosis selama masa pertumbuhan, sehingga alat pernapasannya berubah dari insang saat masih menjadi larva di air menjadi paru-paru dan kulit saat dewasa.",
           "characteristics": "Kulit basah berlendir permeabel tanpa sisik, metamorfosis lengkap, fertilisasi eksternal di media perairan tawar.",
           "habitat": "Tepian kolam kampus, genangan drainase alami, dan rerumputan lembap.",
           "food": "Serangga malam, jentik nyamuk, cacing, dan siput kecil.",
@@ -60,8 +56,7 @@
           "name": "Pisces (Ikan)",
           "class_badge": "Kelas: Pisces",
           "scientific_name": "Pisces",
-          "icon": "🐟",
-          "description": "Pisces merupakan vertebrata air yang bernapas menggunakan insang dan bergerak lincah dengan sirip serta gurat sisi pendeteksi getaran air. Kolam rekreasi dan danau resapan UNESA dihuni oleh ikan nila, mujair, dan ikan mas.",
+          "description": "Pisces adalah kelompok hewan bertulang belakang yang seluruh siklus hidupnya berada di perairan, baik air tawar maupun air laut. Tubuhnya umumnya ditutupi sisik berlendir, bernapas menggunakan insang, serta memiliki sirip untuk bergerak dan menjaga keseimbangan tubuh.",
           "characteristics": "Bernapas dengan lembaran insang, tubuh bersisik licin berlendir, berdarah dingin (poikiloterm).",
           "habitat": "Ekosistem perairan tawar, danau kampus, kolam taman, dan aliran kanal resapan.",
           "food": "Alga hijau, lumut, plankton air, dan larva serangga air.",
@@ -73,8 +68,7 @@
           "name": "Invertebrata (Serangga & Artropoda)",
           "class_badge": "Kelas: Invertebrata",
           "scientific_name": "Invertebrata",
-          "icon": "🦋",
-          "description": "Invertebrata adalah kelompok organisme tanpa tulang belakang yang menyusun keanekaragaman fauna terbesar. Kupu-kupu, capung jarum, dan lebah madu menjadi penghias utama padang bunga taman kampus UNESA yang aktif di siang hari.",
+          "description": "Invertebrata adalah kelompok hewan yang tidak memiliki tulang belakang dan mencakup sebagian besar spesies hewan di bumi. Untuk melindungi organ dalam, sebagian anggotanya memiliki tubuh lunak yang dilindungi cangkang, sementara lainnya memiliki rangka luar (eksoskeleton) yang keras dan hidup di berbagai habitat darat maupun perairan.",
           "characteristics": "Memiliki eksoskeleton luar berbahan kitin keras, tubuh beruas, dan sepasang antena peraba.",
           "habitat": "Bunga mekar, semak belukar, dedaunan, permukaan air kolam, dan tanah gembur.",
           "food": "Nektar manis bunga, sari daun, kutu tanaman, atau cairan organik tanaman.",
@@ -84,35 +78,73 @@
       }
     },
     "tumbuhan": {
-      "title": "Tumbuhan",
-      "groups": {
-        "Dikotil": {
-          "id": "dikotil",
-          "name": "Tumbuhan Dikotil",
-          "class_badge": "Kelas: Magnoliopsida (Dikotil)",
-          "scientific_name": "Magnoliopsida",
-          "icon": "🌳",
-          "description": "Tumbuhan dikotil adalah kelompok tumbuhan berbunga yang embrionya memiliki dua keping biji. Di kampus UNESA, pohon trembesi rindang dan bunga kembang sepatu merupakan contoh dikotil yang memberikan keteduhan dan keindahan pemandangan alami.",
-          "characteristics": "Akar tunggang bercabang kokoh, batang berkambium berkayu keras, daun dengan pertulangan menyirip/menjari, bunga kelipatan 2, 4, atau 5.",
-          "habitat": "Taman kampus, koridor jalan utama UNESA, ruang terbuka hijau, dan pekarangan gedung.",
-          "flower_seed": "Mahkota bunga kelipatan 4 atau 5, biji berkeping dua yang membelah saat bertunas.",
-          "unique_fact": "Kanopi pohon trembesi dikotil di UNESA mampu menyerap puluhan ton gas karbon dioksida per tahun, menjadikannya penyaring polusi alami paling tangguh.",
-          "model_3d_file": "tree.glb"
-        },
-        "Monokotil": {
-          "id": "monokotil",
-          "name": "Tumbuhan Monokotil",
-          "class_badge": "Kelas: Liliopsida (Monokotil)",
-          "scientific_name": "Liliopsida",
-          "icon": "🎋",
-          "description": "Tumbuhan monokotil memiliki satu keping biji dalam lembaga buahnya. Rumpun bambu hias di taman serta hamparan rumput teki di lapangan UNESA adalah contoh monokotil yang berperan vital menjaga stabilitas lapisan atas tanah dari erosi air hujan.",
-          "characteristics": "Sistem perakaran serabut menyebar, batang tidak berkambium dengan berkas pembuluh tersebar acak, pertulangan daun sejajar pita, bunga kelipatan 3.",
-          "habitat": "Padang rumput terbuka kampus, tepian trotoar, dan pembatas jalur hijau.",
-          "flower_seed": "Mahkota bunga kelipatan 3, biji berkeping tunggal dengan endosperma bertepung.",
-          "unique_fact": "Bambu monokotil dinobatkan sebagai salah satu tanaman darat dengan laju pertumbuhan harian tercepat di dunia, mencapai hingga 90 cm per hari dalam kondisi optimal.",
-          "model_3d_file": "plant.glb"
-        }
-      }
+  "title": "Tumbuhan",
+  "groups": {
+    "Dikotil": {
+      "id": "dikotil",
+      "name": "Tumbuhan Dikotil",
+      "class_badge": "Kelas: Magnoliopsida (Dikotil)",
+      "scientific_name": "Magnoliopsida",
+      "description": "Tumbuhan dikotil adalah kelompok tumbuhan berbunga yang embrionya memiliki dua keping biji. Kelompok tumbuhan berkayu maupun herba ini memiliki batang berkambium yang dapat tumbuh membesar serta sistem perakaran tunggang yang kokoh menopang tubuhnya.",
+      "characteristics": "Akar tunggang bercabang kokoh, batang berkambium berkayu keras, daun dengan pertulangan menyirip/menjari, bunga kelipatan 2, 4, atau 5.",
+      "habitat": "Hutan hujan tropis, padang savana, taman, pekarangan, dan area ruang terbuka hijau.",
+      "flower_seed": "Mahkota bunga kelipatan 4 atau 5, biji berkeping dua yang membelah saat bertunas.",
+      "unique_fact": "Pohon-pohon berkayu dari kelompok dikotil memiliki kanopi rimbun yang mampu menyerap puluhan ton gas karbon dioksida per tahun sebagai penyaring polusi alami.",
+      "model_3d_file": "tree.glb"
+    },
+    "Monokotil": {
+      "id": "monokotil",
+      "name": "Tumbuhan Monokotil",
+      "class_badge": "Kelas: Liliopsida (Monokotil)",
+      "scientific_name": "Liliopsida",
+      "icon": "🎋",
+      "description": "Tumbuhan monokotil adalah kelompok tumbuhan berbunga yang memiliki satu keping biji tunggal dalam lembaganya. Kelompok ini umumnya berakar serabut dan berbatang tidak berkambium dengan pertulangan daun sejajar atau melengkung.",
+      "characteristics": "Sistem perakaran serabut menyebar, batang tidak berkambium dengan berkas pembuluh tersebar acak, pertulangan daun sejajar pita, bunga kelipatan 3.",
+      "habitat": "Padang rumput terbuka, tepian perairan, kawasan pesisir, dan jalur hijau daratan.",
+      "flower_seed": "Mahkota bunga kelipatan 3, biji berkeping tunggal dengan endosperma bertepung.",
+      "unique_fact": "Salah satu anggota monokotil berkayu seperti bambu tercatat sebagai tanaman darat dengan laju pertumbuhan harian tercepat di dunia, mencapai hingga 90 cm per hari.",
+      "model_3d_file": "plant.glb"
+    },
+    "Bryophyta": {
+      "id": "bryophyta",
+      "name": "Tumbuhan Lumut",
+      "class_badge": "Divisi: Bryophyta (Lumut)",
+      "scientific_name": "Bryophyta",
+      "icon": "🌿",
+      "description": "Bryophyta adalah kelompok tumbuhan perintis berukuran kecil yang belum memiliki akar, batang, dan daun sejati serta tidak memiliki pembuluh angkut. Tumbuhan ini berkembang biak menggunakan spora dan sangat menyukai lingkungan yang lembap dan teduh.",
+      "characteristics": "Tidak berpembuluh (non-vaskular), memiliki rizoid sebagai pengganti akar, mengalami pergiliran keturunan (metagenesis) dengan fase gametofit dominan.",
+      "habitat": "Permukaan batu lembap, kulit batang pohon, tanah basah, dan area teduh di dekat sumber air.",
+      "flower_seed": "Tidak menghasilkan bunga maupun biji; berkembang biak secara generatif dengan spora yang dihasilkan di dalam sporogonium.",
+      "unique_fact": "Tumbuhan lumut berperan sebagai vegetasi perintis yang mampu melapukkan batuan keras menjadi tanah subur serta menyimpan cadangan air seperti spons alami.",
+      "model_3d_file": "moss.glb"
+    },
+    "Pteridophyta": {
+      "id": "pteridophyta",
+      "name": "Tumbuhan Paku",
+      "class_badge": "Divisi: Pteridophyta (Paku)",
+      "scientific_name": "Pteridophyta",
+      "icon": "🌱",
+      "description": "Pteridophyta adalah kelompok tumbuhan berpembuluh yang sudah memiliki akar, batang, dan daun sejati namun tidak menghasilkan bunga maupun biji. Ciri khas utamanya adalah daun muda yang menggulung dan berkembang biak menggunakan spora.",
+      "characteristics": "Memiliki pembuluh angkut xilem dan floem, daun muda menggulung, memiliki sorus (kumpulan kotak spora) di bagian bawah permukaan daun.",
+      "habitat": "Hutan lembap, tebing sungai, permukaan tanah teduh, atau menempel pada batang pohon (epifit).",
+      "flower_seed": "Tidak menghasilkan bunga maupun biji; berkembang biak menggunakan spora yang tersimpan di dalam sporangium pada daun fertil.",
+      "unique_fact": "Tumbuhan paku merupakan salah satu kelompok flora purba yang telah tumbuh di bumi sejak ratusan juta tahun lalu dan berperan membentuk cadangan batu bara modern.",
+      "model_3d_file": "fern.glb"
+    },
+    "Gymnospermae": {
+      "id": "gymnospermae",
+      "name": "Tumbuhan Berbiji Terbuka",
+      "class_badge": "Divisi: Gymnospermae",
+      "scientific_name": "Gymnospermae",
+      "icon": "🌲",
+      "description": "Gymnospermae adalah kelompok tumbuhan berbiji terbuka yang bakal bijinya tidak terlindungi oleh daun buah. Sebagian besar anggotanya berupa pohon berkayu keras dengan daun berbentuk jarum atau sisik dan menghasilkan strobilus sebagai alat reproduksi.",
+      "characteristics": "Akar tunggang kuat, batang berkambium dan berkayu keras, daun umumnya kaku berbentuk jarum atau pita sempit, tidak memiliki bunga sejati.",
+      "habitat": "Kawasan dataran tinggi, pegunungan berhawa sejuk, hutan konifer, dan taman terbuka.",
+      "flower_seed": "Tidak memiliki bunga sejati; alat reproduksi berupa runjung (strobilus) jantan dan betina dengan biji terbuka tanpa daging buah.",
+      "unique_fact": "Kelompok gymnospermae mencakup pohon-pohon tertinggi dan tertua di dunia yang mampu bertahan hidup hingga ribuan tahun di lingkungan ekstrem.",
+      "model_3d_file": "pine.glb"
     }
+  }
+}
   }
 }

@@ -43,3 +43,16 @@ data/temp_uploads/
 .DS_Store
 Thumbs.db
 desktop.ini
+.venv/
+.venv-1/
+.venv312/
+venv/
+__pycache__/
+*.pyc
+.keras/
+.matplotlib/
+arsip/
+*.zip
+.DS_Store
+.streamlit/secrets.toml
+.tmp_streamlit.log

@@ -2,11 +2,14 @@
 
 import base64
 import html
+import io
 from functools import lru_cache
 from pathlib import Path
 
 import streamlit as st
 import logging
+import numpy as np
+from PIL import Image
 
 
 _ICON_DIR = Path(__file__).resolve().parent.parent / "icon"
@@ -104,16 +107,37 @@ def get_icon_path(name: str):
 
 
 @lru_cache(maxsize=64)
-def _read_icon_data(filename: str):
+def _read_icon_data(filename: str, remove_bg: bool = False):
     path = get_icon_path(filename)
     if path is None:
         return None
-    return base64.b64encode(path.read_bytes()).decode("ascii")
+
+    data = path.read_bytes()
+    if remove_bg:
+        try:
+            img = Image.open(io.BytesIO(data)).convert("RGBA")
+            arr = np.array(img)
+            # Make near-white pixels transparent.
+            threshold = 245
+            r = arr[..., 0]
+            g = arr[..., 1]
+            b = arr[..., 2]
+            mask = (r >= threshold) & (g >= threshold) & (b >= threshold)
+            arr[..., 3][mask] = 0
+            out = Image.fromarray(arr, mode="RGBA")
+            buf = io.BytesIO()
+            out.save(buf, format="PNG")
+            data = buf.getvalue()
+        except Exception:
+            # If processing fails, fall back to the original bytes.
+            pass
+
+    return base64.b64encode(data).decode("ascii")
 
 
-def get_icon_base64(name: str):
+def get_icon_base64(name: str, *, remove_bg: bool = False):
     """Return a cached base64-encoded PNG, or None when the icon is missing."""
-    return _read_icon_data(_filename(name))
+    return _read_icon_data(_filename(name), remove_bg)
 
 
 def render_icon(
@@ -123,6 +147,7 @@ def render_icon(
     alt: str = "",
     *,
     as_html: bool = True,
+    remove_bg: bool = False,
 ):
     """Render a bundled icon as HTML or with Streamlit's native image renderer.
 
@@ -145,7 +170,7 @@ def render_icon(
                 f'aria-label="{safe_alt}" style="width:{size}px;height:{size}px">'
                 f"{html.escape((alt or name)[:1])}</span>"
             )
-        data = get_icon_base64(name)
+        data = get_icon_base64(name, remove_bg=remove_bg)
         if data is None:
             return (
                 f'<span class="biova-icon-fallback {safe_classes}" role="img" '

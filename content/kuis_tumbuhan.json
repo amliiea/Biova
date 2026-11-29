@@ -1,157 +1,68 @@
 {
-  "questions": [
-    {"id":"biji-01","topic":"biji_keping","question":{"id":"Berapa jumlah kotiledon pada biji monokotil?","en":"How many cotyledons does a monocot seed have?"},"options":{"A":{"id":"Satu","en":"One"},"B":{"id":"Dua","en":"Two"},"C":{"id":"Empat","en":"Four"}},"correct_option_id":"A","explanation":{"id":"Monokotil memiliki satu kotiledon, yaitu satu daun lembaga pada embrio bijinya.","en":"Monocots have one cotyledon, or seed leaf, in the embryo."}},
-    {"id":"biji-02","topic":"biji_keping","question":{"id":"Ciri biji apakah yang digunakan untuk membedakan monokotil dan dikotil?","en":"Which seed feature is used to distinguish monocots from dicots?"},"options":{"A":{"id":"Jumlah kotiledon","en":"Number of cotyledons"},"B":{"id":"Warna kulit biji","en":"Seed coat color"},"C":{"id":"Ukuran buah","en":"Fruit size"}},"correct_option_id":"A","explanation":{"id":"Jumlah kotiledon pada embrio merupakan ciri utama pembeda kelompok monokotil dan dikotil.","en":"The number of cotyledons in the embryo is a key feature distinguishing monocots and dicots."}},
-    {"id":"biji-03","topic":"biji_keping","question":{"id":"Apa fungsi utama kotiledon pada banyak biji saat awal perkecambahan?","en":"What is a main function of cotyledons in many seeds during early germination?"},"options":{"A":{"id":"Menyimpan atau menyalurkan cadangan makanan","en":"Store or transfer food reserves"},"B":{"id":"Menyerap oksigen dari tanah seperti insang","en":"Absorb oxygen from soil like gills"},"C":{"id":"Menghasilkan serbuk sari","en":"Produce pollen"}},"correct_option_id":"A","explanation":{"id":"Kotiledon dapat menyimpan cadangan makanan atau membantu menyalurkannya kepada embrio yang sedang tumbuh.","en":"Cotyledons may store food reserves or help transfer them to the growing embryo."}},
-    {"id":"biji-04","topic":"biji_keping","question":{"id":"Jagung termasuk monokotil karena embrio bijinya memiliki...","en":"Corn is a monocot because its seed embryo has..."},"options":{"A":{"id":"Satu kotiledon","en":"One cotyledon"},"B":{"id":"Dua kotiledon","en":"Two cotyledons"},"C":{"id":"Tidak memiliki embrio","en":"No embryo"}},"correct_option_id":"A","explanation":{"id":"Jagung adalah tumbuhan monokotil; embrio bijinya memiliki satu kotiledon yang disebut skutelum.","en":"Corn is a monocot; its seed embryo has one cotyledon called the scutellum."}},
-    {"id":"biji-05","topic":"biji_keping","question":{"id":"Kacang merah umumnya dikelompokkan sebagai dikotil karena bijinya memiliki...","en":"Why are common beans generally classified as dicots?"},"options":{"A":{"id":"Dua kotiledon","en":"Two cotyledons"},"B":{"id":"Satu kotiledon","en":"One cotyledon"},"C":{"id":"Tiga lapis bunga","en":"Three flower layers"}},"correct_option_id":"A","explanation":{"id":"Embrio kacang merah memiliki dua kotiledon yang tampak sebagai dua belahan biji.","en":"A common bean embryo has two cotyledons, visible as the two seed halves."}},
-    {"id":"biji-06","topic":"biji_keping","question":{"id":"Bagian embrio biji yang pertama tumbuh menjadi akar disebut...","en":"Which part of a seed embryo first develops into the root?"},"options":{"A":{"id":"Radikula","en":"Radicle"},"B":{"id":"Plumula","en":"Plumule"},"C":{"id":"Kotiledon","en":"Cotyledon"}},"correct_option_id":"A","explanation":{"id":"Radikula adalah calon akar pada embrio dan biasanya muncul lebih dahulu saat biji berkecambah.","en":"The radicle is the embryonic root and is usually the first part to emerge during germination."}},
-    {"id":"akar-01","topic":"sistem_perakaran","question":{"id":"Tumbuhan monokotil umumnya memiliki sistem akar berupa...","en":"What type of root system do monocots generally have?"},"options":{"A":{"id":"Akar serabut","en":"Fibrous roots"},"B":{"id":"Akar tunggang","en":"A taproot"},"C":{"id":"Akar tanpa cabang dan tanpa ujung","en":"Roots without branches or tips"}},"correct_option_id":"A","explanation":{"id":"Banyak monokotil membentuk akar serabut, yaitu kumpulan akar berukuran relatif mirip yang tumbuh dari pangkal batang.","en":"Many monocots form fibrous roots, a cluster of similarly sized roots growing from the stem base."}},
-    {"id":"akar-02","topic":"sistem_perakaran","question":{"id":"Akar tunggang pada banyak dikotil berkembang dari...","en":"A taproot in many dicots develops from the..."},"options":{"A":{"id":"Radikula embrio","en":"Embryonic radicle"},"B":{"id":"Ujung kelopak bunga","en":"Tip of a flower petal"},"C":{"id":"Serbuk sari","en":"Pollen"}},"correct_option_id":"A","explanation":{"id":"Radikula tumbuh menjadi akar primer yang dapat membesar dan membentuk cabang lateral pada banyak dikotil.","en":"The radicle develops into a primary root that can enlarge and form lateral branches in many dicots."}},
-    {"id":"akar-03","topic":"sistem_perakaran","question":{"id":"Apa fungsi rambut akar yang berukuran sangat kecil?","en":"What is the function of tiny root hairs?"},"options":{"A":{"id":"Memperluas permukaan penyerapan air dan mineral","en":"Increase the surface area for water and mineral absorption"},"B":{"id":"Menangkap serangga untuk penyerbukan","en":"Catch insects for pollination"},"C":{"id":"Menghasilkan makanan melalui cahaya","en":"Make food using light"}},"correct_option_id":"A","explanation":{"id":"Rambut akar memperbesar bidang kontak akar dengan tanah sehingga membantu penyerapan air dan mineral.","en":"Root hairs increase contact between roots and soil, helping absorb water and minerals."}},
-    {"id":"akar-04","topic":"sistem_perakaran","question":{"id":"Tudung akar terutama berfungsi untuk...","en":"What is the main function of a root cap?"},"options":{"A":{"id":"Melindungi jaringan meristem di ujung akar","en":"Protect the meristem tissue at the root tip"},"B":{"id":"Membentuk mahkota bunga","en":"Form flower petals"},"C":{"id":"Mengangkut gula ke buah","en":"Transport sugar to fruit"}},"correct_option_id":"A","explanation":{"id":"Tudung akar melindungi sel-sel pembelah di ujung akar saat akar menembus tanah.","en":"The root cap protects dividing cells at the root tip as the root pushes through soil."}},
-    {"id":"akar-05","topic":"sistem_perakaran","question":{"id":"Jaringan akar yang terutama mengangkut air menuju batang adalah...","en":"Which root tissue mainly transports water toward the stem?"},"options":{"A":{"id":"Xilem","en":"Xylem"},"B":{"id":"Floem","en":"Phloem"},"C":{"id":"Epidermis daun","en":"Leaf epidermis"}},"correct_option_id":"A","explanation":{"id":"Xilem mengangkut air dan mineral dari akar menuju bagian tumbuhan lainnya.","en":"Xylem transports water and minerals from roots to the rest of the plant."}},
-    {"id":"akar-06","topic":"sistem_perakaran","question":{"id":"Jaringan akar serabut yang rapat membantu mengurangi erosi dengan cara...","en":"How can a dense fibrous root system help reduce erosion?"},"options":{"A":{"id":"Mengikat partikel tanah","en":"Binding soil particles"},"B":{"id":"Mengubah tanah menjadi batu","en":"Turning soil into rock"},"C":{"id":"Menghentikan semua aliran air","en":"Stopping all water flow"}},"correct_option_id":"A","explanation":{"id":"Jaringan akar yang menyebar membantu menahan partikel tanah agar tidak mudah terbawa aliran air.","en":"A spreading root network helps hold soil particles so they are less easily washed away."}},
-    {"id":"daun-01","topic":"tulang_daun","question":{"id":"Pola tulang daun yang umum pada monokotil adalah...","en":"Which leaf venation pattern is common in monocots?"},"options":{"A":{"id":"Sejajar","en":"Parallel"},"B":{"id":"Menyirip jala","en":"Pinnate netted"},"C":{"id":"Menjari jala","en":"Palmate netted"}},"correct_option_id":"A","explanation":{"id":"Daun banyak monokotil, seperti rumput dan padi, memiliki tulang daun yang sejajar.","en":"Leaves of many monocots, such as grasses and rice, have parallel veins."}},
-    {"id":"daun-02","topic":"tulang_daun","question":{"id":"Tulang daun menyirip yang membentuk jaringan umumnya ditemukan pada...","en":"Netted, pinnate leaf veins are commonly found in..."},"options":{"A":{"id":"Dikotil","en":"Dicots"},"B":{"id":"Semua lumut","en":"All mosses"},"C":{"id":"Monokotil saja","en":"Monocots only"}},"correct_option_id":"A","explanation":{"id":"Banyak dikotil memiliki tulang daun menyirip atau menjari yang bercabang membentuk jaringan.","en":"Many dicots have pinnate or palmate veins that branch into a network."}},
-    {"id":"daun-03","topic":"tulang_daun","question":{"id":"Struktur daun yang mengatur pertukaran gas dengan udara adalah...","en":"Which leaf structures regulate gas exchange with the air?"},"options":{"A":{"id":"Stomata","en":"Stomata"},"B":{"id":"Kotiledon","en":"Cotyledons"},"C":{"id":"Tudung akar","en":"Root caps"}},"correct_option_id":"A","explanation":{"id":"Stomata adalah pori pada epidermis daun yang membuka dan menutup untuk mengatur pertukaran gas dan kehilangan uap air.","en":"Stomata are pores in the leaf epidermis that open and close to regulate gas exchange and water loss."}},
-    {"id":"daun-04","topic":"tulang_daun","question":{"id":"Sebagian besar fotosintesis pada daun berlangsung di jaringan...","en":"Where does most photosynthesis in a leaf take place?"},"options":{"A":{"id":"Mesofil yang mengandung kloroplas","en":"Mesophyll containing chloroplasts"},"B":{"id":"Tudung akar","en":"Root cap"},"C":{"id":"Kulit biji","en":"Seed coat"}},"correct_option_id":"A","explanation":{"id":"Mesofil mengandung banyak sel berkloroplas yang menangkap cahaya untuk fotosintesis.","en":"Mesophyll contains many chloroplast-bearing cells that capture light for photosynthesis."}},
-    {"id":"daun-05","topic":"tulang_daun","question":{"id":"Tangkai daun berfungsi menghubungkan helaian daun dengan...","en":"What does a leaf petiole connect the leaf blade to?"},"options":{"A":{"id":"Batang","en":"The stem"},"B":{"id":"Akar primer","en":"The primary root"},"C":{"id":"Kepala putik","en":"The stigma"}},"correct_option_id":"A","explanation":{"id":"Tangkai daun menghubungkan helaian daun ke batang dan membantu mengatur posisi daun untuk menerima cahaya.","en":"The petiole attaches the leaf blade to the stem and helps position it to receive light."}},
-    {"id":"daun-06","topic":"tulang_daun","question":{"id":"Selain mengangkut air dan hasil fotosintesis, tulang daun juga membantu...","en":"Besides transporting water and photosynthetic products, what do leaf veins also do?"},"options":{"A":{"id":"Menopang helaian daun","en":"Support the leaf blade"},"B":{"id":"Menghasilkan akar baru di tanah","en":"Produce new roots in soil"},"C":{"id":"Mengubah bunga menjadi biji secara langsung","en":"Directly turn flowers into seeds"}},"correct_option_id":"A","explanation":{"id":"Jaringan tulang daun menjadi rangka yang menopang helaian dan membantu menjaga bentuk daun.","en":"The vein network forms a framework that supports the blade and helps maintain its shape."}},
-    {"id":"batang-01","topic":"batang_kambium","question":{"id":"Pada banyak dikotil berkayu, kambium vaskular membentuk...","en":"What does vascular cambium form in many woody dicots?"},"options":{"A":{"id":"Xilem sekunder dan floem sekunder","en":"Secondary xylem and secondary phloem"},"B":{"id":"Serbuk sari dan bakal biji","en":"Pollen and ovules"},"C":{"id":"Stomata dan rambut akar","en":"Stomata and root hairs"}},"correct_option_id":"A","explanation":{"id":"Kambium vaskular menghasilkan xilem sekunder ke arah dalam dan floem sekunder ke arah luar, sehingga batang dapat bertambah diameter.","en":"Vascular cambium produces secondary xylem inward and secondary phloem outward, allowing stems to increase in diameter."}},
-    {"id":"batang-02","topic":"batang_kambium","question":{"id":"Jaringan yang membawa air dan mineral dari akar ke daun adalah...","en":"Which tissue carries water and minerals from roots to leaves?"},"options":{"A":{"id":"Xilem","en":"Xylem"},"B":{"id":"Floem","en":"Phloem"},"C":{"id":"Kambium gabus","en":"Cork cambium"}},"correct_option_id":"A","explanation":{"id":"Xilem menghantarkan air dan mineral terlarut dari akar menuju batang dan daun.","en":"Xylem conducts water and dissolved minerals from roots toward stems and leaves."}},
-    {"id":"batang-03","topic":"batang_kambium","question":{"id":"Floem terutama mengangkut...","en":"What does phloem mainly transport?"},"options":{"A":{"id":"Gula hasil fotosintesis ke bagian yang membutuhkan atau menyimpan","en":"Sugars from photosynthesis to parts that use or store them"},"B":{"id":"Cahaya matahari ke akar","en":"Sunlight to the roots"},"C":{"id":"Serbuk sari ke kepala sari","en":"Pollen to the anther"}},"correct_option_id":"A","explanation":{"id":"Floem memindahkan gula dan senyawa organik lain dari sumber seperti daun menuju bagian tumbuhan yang menggunakan atau menyimpannya.","en":"Phloem moves sugars and other organic compounds from sources such as leaves to parts that use or store them."}},
-    {"id":"batang-04","topic":"batang_kambium","question":{"id":"Pada banyak monokotil, berkas pembuluh di batang umumnya...","en":"How are vascular bundles commonly arranged in many monocot stems?"},"options":{"A":{"id":"Tersebar di jaringan dasar","en":"Scattered through the ground tissue"},"B":{"id":"Tersusun menjadi satu cincin kambium","en":"Arranged in one cambium ring"},"C":{"id":"Hanya terdapat di permukaan daun","en":"Found only on leaf surfaces"}},"correct_option_id":"A","explanation":{"id":"Berkas pembuluh pada banyak monokotil tersebar di jaringan dasar batang, tidak tersusun dalam satu cincin seperti banyak dikotil.","en":"Vascular bundles in many monocots are scattered through the stem ground tissue rather than arranged in a ring as in many dicots."}},
-    {"id":"batang-05","topic":"batang_kambium","question":{"id":"Bagian batang tempat daun atau tunas melekat disebut...","en":"What is the part of a stem where leaves or buds attach called?"},"options":{"A":{"id":"Buku","en":"A node"},"B":{"id":"Ruas","en":"An internode"},"C":{"id":"Stigma","en":"A stigma"}},"correct_option_id":"A","explanation":{"id":"Buku adalah titik pada batang tempat daun, tunas, atau cabang dapat melekat; bagian di antaranya disebut ruas.","en":"A node is the point on a stem where leaves, buds, or branches can attach; the segment between nodes is an internode."}},
-    {"id":"batang-06","topic":"batang_kambium","question":{"id":"Salah satu fungsi utama batang adalah...","en":"What is one main function of a plant stem?"},"options":{"A":{"id":"Menopang daun dan menghubungkan organ tumbuhan","en":"Support leaves and connect plant organs"},"B":{"id":"Mencerna makanan seperti lambung","en":"Digest food like a stomach"},"C":{"id":"Menghasilkan sel telur hewan","en":"Produce animal eggs"}},"correct_option_id":"A","explanation":{"id":"Batang menopang organ di atas tanah dan menghubungkan akar dengan daun serta organ reproduksi.","en":"Stems support above-ground organs and connect roots with leaves and reproductive structures."}},
-    {"id":"bunga-01","topic":"struktur_bunga","question":{"id":"Penyerbukan adalah perpindahan serbuk sari menuju...","en":"Pollination is the transfer of pollen to the..."},"options":{"A":{"id":"Kepala putik","en":"Stigma"},"B":{"id":"Tudung akar","en":"Root cap"},"C":{"id":"Kotiledon","en":"Cotyledon"}},"correct_option_id":"A","explanation":{"id":"Penyerbukan memindahkan serbuk sari dari kepala sari ke kepala putik, sebelum pembuahan dapat terjadi.","en":"Pollination transfers pollen from an anther to a stigma, before fertilization can occur."}},
-    {"id":"bunga-02","topic":"struktur_bunga","question":{"id":"Serbuk sari pada bunga dibentuk di...","en":"Where is pollen produced in a flower?"},"options":{"A":{"id":"Kepala sari","en":"Anther"},"B":{"id":"Bakal buah","en":"Ovary"},"C":{"id":"Kelopak","en":"Sepal"}},"correct_option_id":"A","explanation":{"id":"Kepala sari adalah bagian benang sari yang menghasilkan dan melepaskan serbuk sari.","en":"The anther is the part of the stamen that produces and releases pollen."}},
-    {"id":"bunga-03","topic":"struktur_bunga","question":{"id":"Bagian bunga yang menerima serbuk sari disebut...","en":"Which flower part receives pollen?"},"options":{"A":{"id":"Kepala putik","en":"Stigma"},"B":{"id":"Tangkai sari","en":"Filament"},"C":{"id":"Kelopak","en":"Sepal"}},"correct_option_id":"A","explanation":{"id":"Kepala putik berada di ujung putik dan menjadi tempat serbuk sari menempel saat penyerbukan.","en":"The stigma is at the tip of the pistil and is where pollen lands during pollination."}},
-    {"id":"bunga-04","topic":"struktur_bunga","question":{"id":"Bakal biji pada bunga terdapat di dalam...","en":"Where are ovules located in a flower?"},"options":{"A":{"id":"Bakal buah","en":"Ovary"},"B":{"id":"Kepala sari","en":"Anther"},"C":{"id":"Mahkota","en":"Petal"}},"correct_option_id":"A","explanation":{"id":"Bakal buah membungkus bakal biji. Setelah pembuahan, bakal biji dapat berkembang menjadi biji.","en":"The ovary encloses ovules. After fertilization, an ovule can develop into a seed."}},
-    {"id":"bunga-05","topic":"struktur_bunga","question":{"id":"Bagian bunga monokotil sering tersusun dalam kelipatan...","en":"Flower parts in monocots are often arranged in multiples of..."},"options":{"A":{"id":"Tiga","en":"Three"},"B":{"id":"Empat atau lima saja","en":"Four or five only"},"C":{"id":"Sebelas","en":"Eleven"}},"correct_option_id":"A","explanation":{"id":"Banyak bunga monokotil memiliki bagian dalam kelipatan tiga, meskipun ciri ini tidak selalu berlaku untuk setiap spesies.","en":"Many monocot flowers have parts in multiples of three, although this pattern does not apply to every species."}},
-    {"id":"bunga-06","topic":"struktur_bunga","question":{"id":"Bagian bunga dikotil sering ditemukan dalam kelipatan...","en":"Flower parts in dicots are often found in multiples of..."},"options":{"A":{"id":"Empat atau lima","en":"Four or five"},"B":{"id":"Tiga saja","en":"Three only"},"C":{"id":"Dua belas","en":"Twelve"}},"correct_option_id":"A","explanation":{"id":"Banyak bunga dikotil memiliki bagian dalam kelipatan empat atau lima; jumlah bagian bunga adalah salah satu ciri pembanding.","en":"Many dicot flowers have parts in multiples of four or five; floral part number is one comparative characteristic."}}
-  ],
   "chapters": [
     {
       "id": 1,
-      "title": "Kuis Dikotil & Monokotil",
+      "title": "Kuis A. Klasifikasi Tumbuhan",
       "questions": [
         {
           "id": 1,
-          "question": "Berapakah jumlah keping biji pada tumbuhan monokotil?",
-          "options": ["Satu keping", "Dua keping", "Tiga keping", "Empat keping"],
-          "correct_answer": "Satu keping",
-          "explanation": "Monokotil berasal dari kata 'mono' (satu) dan 'kotiledon' (keping biji), merujuk pada tumbuhan berbunga yang embrionya hanya memiliki satu daun lembaga/keping biji."
+          "question": "Saat berjalan di lingkungan UNESA, kamu menemukan tumbuhan hijau kecil yang menempel pada bebatuan lembap. Tumbuhan tersebut tidak memiliki akar, batang, dan daun sejati. Termasuk kelompok apakah tumbuhan tersebut?",
+          "options": [
+            "Monokotil",
+            "Gymnospermae",
+            "Dikotil",
+            "Bryophyta"
+          ],
+          "correct_answer": "Bryophyta",
+          "explanation": "Bryophyta atau tumbuhan lumut merupakan tumbuhan sederhana yang belum memiliki akar, batang, dan daun sejati. Lumut umumnya hidup di lingkungan lembap dan berkembang biak menggunakan spora."
         },
         {
           "id": 2,
-          "question": "Tumbuhan dikotil umumnya memiliki sistem perakaran berupa...",
-          "options": ["Akar serabut", "Akar tunggang", "Akar pelekat semu", "Akar napas saja"],
-          "correct_answer": "Akar tunggang",
-          "explanation": "Dikotil memiliki akar tunggang utama yang tumbuh lurus ke bawah dan bercabang-cabang, memberikan kekuatan tumpuan bagi batang pohon berkayu besar."
+          "question": "Kamu menemukan tumbuhan paku dengan daun muda yang menggulung saat melakukan eksplorasi lingkungan kampus. Bagaimana tumbuhan tersebut berkembang biak?",
+          "options": [
+            "Menghasilkan spora",
+            "Menghasilkan buah",
+            "Menghasilkan biji terbuka",
+            "Menghasilkan biji tertutup"
+          ],
+          "correct_answer": "Menghasilkan spora",
+          "explanation": "Tumbuhan paku atau Pteridophyta berkembang biak menggunakan spora. Ciri khasnya antara lain memiliki akar, batang, dan daun sejati serta daun muda yang umumnya menggulung."
         },
         {
           "id": 3,
-          "question": "Pola pertulangan daun sejajar atau melengkung merupakan ciri khas dari tumbuhan...",
-          "options": ["Dikotil", "Monokotil", "Gymnospermae", "Pteridophyta"],
-          "correct_answer": "Monokotil",
-          "explanation": "Tumbuhan monokotil seperti rumput, jagung, dan padi memiliki urat daun memanjang sejajar, sedangkan dikotil umumnya menyirip atau menjari."
+          "question": "Pinus, melinjo, dan pakis haji termasuk kelompok Gymnospermae. Apa ciri utama kelompok tumbuhan tersebut?",
+          "options": [
+            "Memiliki satu keping biji",
+            "Tidak memiliki akar sejati",
+            "Bijinya tidak tertutup oleh bakal buah",
+            "Berkembang biak menggunakan spora"
+          ],
+          "correct_answer": "Bijinya tidak tertutup oleh bakal buah",
+          "explanation": "Gymnospermae merupakan tumbuhan berbiji terbuka. Bakal bijinya tidak dilindungi oleh bakal buah sehingga bijinya tidak terbentuk di dalam buah sejati."
         },
         {
           "id": 4,
-          "question": "Jaringan pada batang dikotil yang aktif membelah menyebabkan batang membesar dan berkayu adalah...",
-          "options": ["Epidermis", "Kambium", "Korteks", "Stomata"],
-          "correct_answer": "Kambium",
-          "explanation": "Kambium vaskular pada dikotil menghasilkan xilem sekunder ke arah dalam (kayu) dan floem sekunder ke arah luar, memungkinkan pertumbuhan diameter batang."
+          "question": "Kelapa gading dan bambu kuning merupakan contoh tumbuhan Monokotil. Jika kamu mengamati tumbuhan tersebut, karakteristik apa yang umumnya dapat ditemukan?",
+          "options": [
+            "Dua keping biji dan akar tunggang",
+            "Satu keping biji dan akar serabut",
+            "Tidak memiliki akar sejati",
+            "Tidak menghasilkan biji"
+          ],
+          "correct_answer": "Satu keping biji dan akar serabut",
+          "explanation": "Monokotil memiliki satu kotiledon atau keping biji. Tumbuhan dalam kelompok ini umumnya memiliki sistem perakaran serabut dan tulang daun sejajar."
         },
         {
           "id": 5,
-          "question": "Mahkota bunga pada tumbuhan monokotil umumnya berkelipatan...",
-          "options": ["2, 4, atau 5", "3 atau kelipatannya", "Selalu 7", "Hanya 1 helai"],
-          "correct_answer": "3 atau kelipatannya",
-          "explanation": "Bunga monokotil biasanya memiliki kelipatan 3 (misalnya 3 atau 6 kelopak/mahkota), berbeda dari bunga dikotil yang berkelipatan 2, 4, atau 5."
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "title": "Kuis Tumbuhan di Sekitar UNESA",
-      "questions": [
-        {
-          "id": 1,
-          "question": "Pohon peneduh raksasa berkanopi lebar yang banyak dijumpai di ruang terbuka kampus UNESA adalah...",
-          "options": ["Pohon Trembesi (Samanea saman)", "Pohon Pinus Merkusii", "Kaktus Centong", "Pohon Apel"],
-          "correct_answer": "Pohon Trembesi (Samanea saman)",
-          "explanation": "Pohon trembesi dikenal sebagai 'pohon hujan' dengan kanopi rindang menyerupai payung raksasa yang sangat efektif menyerap karbon dan meneduhi jalan kampus."
-        },
-        {
-          "id": 2,
-          "question": "Bunga kembang sepatu (Hibiscus rosa-sinensis) yang sering menghiasi taman kampus tergolong tumbuhan...",
-          "options": ["Monokotil", "Dikotil", "Lumut", "Paku-pakuan"],
-          "correct_answer": "Dikotil",
-          "explanation": "Kembang sepatu adalah tumbuhan dikotil dengan sistem perakaran tunggang, batang berkayu keras, daun menyirip, dan mahkota bunga berjumlah 5 helai."
-        },
-        {
-          "id": 3,
-          "question": "Bambu hias yang memiliki batang berbuku, berongga, dan berakar serabut dikelompokkan ke dalam...",
-          "options": ["Monokotil", "Dikotil", "Gymnospermae", "Alga"],
-          "correct_answer": "Monokotil",
-          "explanation": "Bambu termasuk ke dalam famili Poaceae (rumput-rumputan) yang merupakan tumbuhan monokotil berakar serabut dengan jaringan pembuluh batang tersebar."
-        },
-        {
-          "id": 4,
-          "question": "Mengapa pohon mangga (Mangifera indica) di pekarangan gedung kuliah mampu tumbuh kokoh bertahun-tahun?",
-          "options": ["Memiliki akar serabut tipis", "Memiliki batang berkayu keras dengan kambium aktif", "Tidak memiliki percabangan", "Menyerap nutrisi langsung dari udara"],
-          "correct_answer": "Memiliki batang berkayu keras dengan kambium aktif",
-          "explanation": "Sebagai tumbuhan dikotil tahunan, mangga memiliki kambium yang membentuk kayu kuat dan akar tunggang yang menancap kuat menopang bobot tajuk."
-        },
-        {
-          "id": 5,
-          "question": "Rumput teki liar di lapangan hijau kampus memiliki umbi bawah tanah yang berfungsi untuk...",
-          "options": ["Menyimpan cadangan energi dan regenerasi tunas", "Menghasilkan getah beracun bagi manusia", "Menarik perhatian serangga penyerbuk", "Menggantikan peran klorofil daun"],
-          "correct_answer": "Menyimpan cadangan energi dan regenerasi tunas",
-          "explanation": "Umbi batang rumput teki menyimpan pati cadangan yang memungkinkannya bertahan saat musim kering dan segera menumbuhkan tunas baru saat terkena hujan."
-        }
-      ]
-    },
-    {
-      "id": 3,
-      "title": "Kuis Peran Tumbuhan dalam Ekosistem",
-      "questions": [
-        {
-          "id": 1,
-          "question": "Gas yang diserap tumbuhan dari udara dalam proses fotosintesis adalah...",
-          "options": ["Oksigen (O2)", "Karbon Dioksida (CO2)", "Helium (He)", "Metana (CH4)"],
-          "correct_answer": "Karbon Dioksida (CO2)",
-          "explanation": "Dalam fotosintesis, tumbuhan menyerap gas karbon dioksida (CO2) melalui stomata daun dan mengubahnya menjadi molekul glukosa serta melepaskan oksigen (O2)."
-        },
-        {
-          "id": 2,
-          "question": "Fenomena penurunan suhu udara lokal di sekitar pepohonan rindang kampus terjadi karena proses...",
-          "options": ["Evapotranspirasi dan keteduhan kanopi", "Pemanasan tanah langsung", "Penyerbukan bunga", "Pengeringan daun gugur"],
-          "correct_answer": "Evapotranspirasi dan keteduhan kanopi",
-          "explanation": "Pohon melepaskan uap air melalui transpirasi dan kanopinya menghalangi radiasi matahari langsung ke tanah/aspal, menciptakan iklim mikro yang jauh lebih sejuk."
-        },
-        {
-          "id": 3,
-          "question": "Bagaimanakah sistem perakaran pepohonan membantu mencegah banjir dan erosi di area kampus?",
-          "options": ["Membuat permukaan tanah menjadi kedap air seperti semen", "Mengikat partikel tanah dan meningkatkan porositas resapan air", "Membuang air tanah ke udara dalam sekejap", "Menutup aliran sungai sepenuhnya"],
-          "correct_answer": "Mengikat partikel tanah dan meningkatkan porositas resapan air",
-          "explanation": "Akar pepohonan mengikat butiran tanah agar tidak tergerus air dan menciptakan jalur biopori alami yang mempercepat peresapan air hujan ke lapisan akuifer."
-        },
-        {
-          "id": 4,
-          "question": "Dalam rantai makanan ekosistem, tumbuhan berkedudukan sebagai...",
-          "options": ["Konsumen primer", "Produsen (organisme autotrof)", "Konsumen sekunder", "Pengurai (dekomposer)"],
-          "correct_answer": "Produsen (organisme autotrof)",
-          "explanation": "Tumbuhan adalah produsen utama karena mampu menghasilkan makanannya sendiri (autotrof) melalui fotosintesis yang menjadi dasar energi bagi konsumen."
-        },
-        {
-          "id": 5,
-          "question": "Upaya pelestarian keanekaragaman flora yang paling berkelanjutan di lingkungan universitas adalah...",
-          "options": ["Mengganti seluruh taman dengan rumput sintetis plastik", "Memperluas ruang terbuka hijau dengan vegetasi peneduh lokal", "Memotong semua pohon tua tanpa penanaman kembali", "Membatasi tumbuhan hanya dalam pot bunga kecil"],
-          "correct_answer": "Memperluas ruang terbuka hijau dengan vegetasi peneduh lokal",
-          "explanation": "Memelihara ruang terbuka hijau berbasis pohon lokal menjaga ekosistem alami, habitat satwa, dan kenyamanan lingkungan belajar kampus."
+          "question": "Saat melakukan eksplorasi tumbuhan di lingkungan UNESA, kamu mengamati pohon beringin dan mangga. Kedua tumbuhan tersebut termasuk kelompok Dikotil. Apa ciri utama tumbuhan Dikotil?",
+          "options": [
+            "Memiliki satu keping biji",
+            "Berkembang biak hanya dengan spora",
+            "Tidak memiliki batang sejati",
+            "Memiliki dua keping biji"
+          ],
+          "correct_answer": "Memiliki dua keping biji",
+          "explanation": "Dikotil merupakan tumbuhan berbunga yang embrio bijinya memiliki dua kotiledon atau keping biji. Ciri lainnya umumnya memiliki akar tunggang dan tulang daun menyirip atau menjari."
         }
       ]
     }

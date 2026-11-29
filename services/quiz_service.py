@@ -52,13 +52,13 @@ def is_valid_question(question: Any) -> bool:
         return False
 
     options = question.get("options")
-    if not isinstance(options, dict) or len(options) != 3:
+    if not isinstance(options, dict) or len(options) < 2:
         return False
     option_ids = list(options)
     return (
         all(isinstance(option_id, str) for option_id in option_ids)
         and all(_localized_pair_is_valid(text) for text in options.values())
-        and len(set(option_ids)) == 3
+        and len(set(option_ids)) == len(option_ids)
         and question.get("correct_option_id") in option_ids
     )
 
@@ -67,9 +67,82 @@ def get_questions(category: str) -> List[Dict[str, Any]]:
     """Returns all valid questions in a category question bank."""
     data = load_quiz_data(category)
     bank = data.get("questions", [])
+    if not bank and isinstance(data.get("chapters"), list):
+        bank = []
+        for chapter in data["chapters"]:
+            if not isinstance(chapter, dict):
+                continue
+            for question in chapter.get("questions", []):
+                normalized = _normalize_legacy_question(question, chapter)
+                if normalized:
+                    bank.append(normalized)
     if not isinstance(bank, list):
         return []
-    return [question for question in bank if is_valid_question(question)]
+    valid_questions = []
+    for question in bank:
+        normalized = question if is_valid_question(question) else _normalize_legacy_question(question)
+        if normalized and is_valid_question(normalized):
+            valid_questions.append(normalized)
+    return valid_questions
+
+
+def _localized_text(value: Any) -> Dict[str, str]:
+    """Convert a legacy single-language string to the bilingual question shape."""
+    text = str(value or "").strip()
+    return {"id": text, "en": text}
+
+
+def _normalize_legacy_question(
+    question: Any, chapter: Optional[Dict[str, Any]] = None
+) -> Optional[Dict[str, Any]]:
+    """Accept older chapter-based JSON while keeping stable answer IDs."""
+    if not isinstance(question, dict):
+        return None
+    raw_options = question.get("options")
+    if isinstance(raw_options, list):
+        option_items = [(chr(ord("A") + index), value) for index, value in enumerate(raw_options)]
+    elif isinstance(raw_options, dict):
+        option_items = list(raw_options.items())
+    else:
+        return None
+    if len(option_items) < 2:
+        return None
+
+    option_map = {}
+    correct_answer = str(question.get("correct_answer", "")).strip()
+    correct_option_id = None
+    for index, (source_option_id, value) in enumerate(option_items):
+        if isinstance(value, dict):
+            option_id = str(value.get("key") or source_option_id or chr(ord("A") + index))
+            option_text = value.get("id") or value.get("text") or value.get("label")
+            english_text = value.get("en") or option_text
+            localized_option = {"id": str(option_text or "").strip(), "en": str(english_text or "").strip()}
+        else:
+            option_id = str(source_option_id or chr(ord("A") + index))
+            localized_option = _localized_text(value)
+        if not localized_option["id"] or not localized_option["en"]:
+            return None
+        option_map[option_id] = localized_option
+        if correct_answer in (option_id, localized_option["id"], localized_option["en"]):
+            correct_option_id = option_id
+    if not correct_option_id:
+        return None
+
+    raw_id = str(question.get("id", "")).strip()
+    if not raw_id:
+        return None
+    chapter_id = str((chapter or {}).get("id", "")).strip()
+    question_id = f"chapter-{chapter_id}-{raw_id}" if chapter_id else raw_id
+    topic = str(question.get("topic") or (chapter or {}).get("title") or "Kuis").strip()
+    normalized = {
+        "id": question_id,
+        "topic": topic,
+        "question": _localized_text(question.get("question")),
+        "options": option_map,
+        "correct_option_id": correct_option_id,
+        "explanation": _localized_text(question.get("explanation")),
+    }
+    return normalized if is_valid_question(normalized) else None
 
 
 def get_question_by_id(category: str, question_id: str) -> Optional[Dict[str, Any]]:

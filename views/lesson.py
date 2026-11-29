@@ -147,22 +147,6 @@ def _render_detail(category: str, cards: list, card_index: int):
         alt=t("lesson.flip_card_alt").format(title=card.get("title", "")),
     )
 
-    nav = st.columns([1, 1, 1], gap="small")
-    with nav[0]:
-        if st.button(t("lesson.previous"), key="btn_detail_prev", use_container_width=True, disabled=card_index == 0):
-            st.session_state["current_card_index"] = card_index - 1
-            st.rerun()
-    with nav[1]:
-        st.markdown(
-            f'<div class="biova-detail-position">{card_index + 1} / {len(cards)}</div>',
-            unsafe_allow_html=True,
-        )
-    with nav[2]:
-        if st.button(t("lesson.next"), key="btn_detail_next", use_container_width=True, disabled=card_index >= len(cards) - 1):
-            st.session_state["current_card_index"] = card_index + 1
-            st.rerun()
-
-
 def render_lesson():
     apply_theme()
     user = st.session_state.get("authenticated_user")

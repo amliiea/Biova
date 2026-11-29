@@ -1,53 +1,35 @@
-"""BIOVA Leaderboard Service
-Retrieves live leaderboard rankings from SQLite database without hardcoded fake data.
-"""
+"""Live leaderboard calculated from Supabase users and reward events."""
 
-from typing import List, Dict, Any, Optional
-from services.db import get_connection
+from typing import Any, Dict, List, Optional
+
 from services.game_service import calculate_tier
+from services.supabase_client import get_supabase_client
 
 
 def get_leaderboard(limit: Optional[int] = 50) -> List[Dict[str, Any]]:
-    """Fetches real leaderboard rankings sorted by stars and earliest registration date."""
-    with get_connection() as conn:
-        cursor = conn.cursor()
-        query = """
-            SELECT 
-                u.id,
-                u.username,
-                COALESCE(SUM(r.stars_awarded), 0) AS total_stars,
-                (SELECT COUNT(*) FROM reward_events re WHERE re.user_id = u.id AND re.reward_type = 'upload') AS upload_count,
-                u.created_at
-            FROM users u
-            LEFT JOIN reward_events r ON u.id = r.user_id
-            GROUP BY u.id
-            ORDER BY total_stars DESC, u.created_at ASC, u.id ASC
-        """
-        parameters = ()
-        if limit is not None:
-            query += " LIMIT ?"
-            parameters = (limit,)
-        cursor.execute(query, parameters)
-        rows = cursor.fetchall()
+    client = get_supabase_client()
+    users = client.table("users").select("id,username,created_at,profile_photo_path").execute().data or []
+    rewards = client.table("reward_events").select("user_id,reward_type,stars_awarded").execute().data or []
+    totals: Dict[int, Dict[str, int]] = {}
+    for reward in rewards:
+        user_id = int(reward["user_id"])
+        entry = totals.setdefault(user_id, {"stars": 0, "uploads": 0})
+        entry["stars"] += int(reward.get("stars_awarded") or 0)
+        entry["uploads"] += reward.get("reward_type") == "upload"
 
-        leaderboard = []
-        for rank, row in enumerate(rows, start=1):
-            tier = calculate_tier(row["total_stars"], row["upload_count"])
-            leaderboard.append({
-                "rank": rank,
-                "user_id": row["id"],
-                "username": row["username"],
-                "stars": row["total_stars"],
-                "tier": tier["name"],
-                "tier_icon": tier["icon"],
-            })
-        return leaderboard
+    users.sort(key=lambda user: (-totals.get(int(user["id"]), {}).get("stars", 0), user.get("created_at") or "", int(user["id"])))
+    leaderboard = []
+    for rank, user in enumerate(users[:limit] if limit is not None else users, start=1):
+        stats = totals.get(int(user["id"]), {"stars": 0, "uploads": 0})
+        tier = calculate_tier(stats["stars"], stats["uploads"])
+        leaderboard.append({"rank": rank, "user_id": user["id"], "username": user["username"], "stars": stats["stars"],
+                            "tier": tier["name"], "tier_icon": tier["icon"],
+                            "profile_photo_path": user.get("profile_photo_path")})
+    return leaderboard
 
 
 def get_user_rank(user_id: int) -> Optional[int]:
-    """Computes the exact rank position of a given user."""
-    board = get_leaderboard(limit=None)
-    for entry in board:
-        if entry["user_id"] == user_id:
+    for entry in get_leaderboard(limit=None):
+        if int(entry["user_id"]) == int(user_id):
             return entry["rank"]
     return None

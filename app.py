@@ -4,7 +4,6 @@ Main application entry point and centralized routing controller.
 
 import streamlit as st
 from components.icons import get_icon_path
-from components.header import render_public_header
 
 # Streamlit Page Configuration must be the first Streamlit command
 st.set_page_config(
@@ -94,12 +93,6 @@ def main():
     ):
         st.session_state["current_page"] = "login"
         current_page = "login"
-
-    # Public pages use the same reusable header position as authenticated pages.
-    if current_page == "welcome":
-        render_public_header(welcome_layout=True)
-    elif current_page in {"login", "register"}:
-        render_public_header()
 
     # View Router Dispatch
     routes = {

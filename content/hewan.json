@@ -1,0 +1,33 @@
+{
+  "kategori": "Hewan",
+  "bab": [
+    {
+      "judul": "Mengenal kelas hewan",
+      "kartu": [
+        {"judul": "Mamalia", "isi": "Hewan berambut yang menyusui anaknya, seperti singa dan gajah.", "gambar": ""},
+        {"judul": "Reptil", "isi": "Hewan berdarah dingin bersisik, seperti ular dan buaya.", "gambar": ""}
+      ],
+      "soal": [
+        {"id": "hewan-1-1", "pertanyaan": "Ular termasuk kelas hewan apa?", "opsi": ["Mamalia", "Aves", "Reptil", "Amfibi"], "jawaban": 2, "penjelasan": "Ular bersisik dan berdarah dingin, jadi termasuk reptil."},
+        {"id": "hewan-1-2", "pertanyaan": "Hewan yang menyusui anaknya termasuk kelas apa?", "opsi": ["Reptil", "Mamalia", "Pisces", "Aves"], "jawaban": 1, "penjelasan": "Menyusui anak adalah ciri utama mamalia."},
+        {"id": "hewan-1-3", "pertanyaan": "Ciri utama Aves (burung) adalah...", "opsi": ["Bersisik", "Berbulu", "Berambut", "Berlendir"], "jawaban": 1, "penjelasan": "Aves memiliki bulu dan sayap."},
+        {"id": "hewan-1-4", "pertanyaan": "Laba-laba termasuk kelompok apa?", "opsi": ["Mamalia", "Reptil", "Invertebrata", "Amfibi"], "jawaban": 2, "penjelasan": "Laba-laba tidak bertulang belakang, jadi termasuk invertebrata."},
+        {"id": "hewan-1-5", "pertanyaan": "Katak hidup di air dan darat, termasuk kelas?", "opsi": ["Amfibi", "Reptil", "Pisces", "Mamalia"], "jawaban": 0, "penjelasan": "Hewan yang hidup di dua alam adalah amfibi."}
+      ]
+    },
+    {
+      "judul": "Ciri tubuh dan habitat",
+      "kartu": [
+        {"judul": "Herbivora", "isi": "Hewan pemakan tumbuhan, seperti sapi dan jerapah.", "gambar": ""},
+        {"judul": "Karnivora", "isi": "Hewan pemakan daging, seperti singa dan harimau.", "gambar": ""}
+      ],
+      "soal": [
+        {"id": "hewan-2-1", "pertanyaan": "Hewan pemakan tumbuhan disebut...", "opsi": ["Karnivora", "Herbivora", "Omnivora", "Insektivora"], "jawaban": 1, "penjelasan": "Herbivora hanya makan tumbuhan."},
+        {"id": "hewan-2-2", "pertanyaan": "Paus hidup di laut, tetapi termasuk...", "opsi": ["Ikan", "Mamalia", "Reptil", "Amfibi"], "jawaban": 1, "penjelasan": "Paus bernapas dengan paru-paru dan menyusui, jadi mamalia."},
+        {"id": "hewan-2-3", "pertanyaan": "Hewan yang berjemur untuk menghangatkan tubuh adalah...", "opsi": ["Singa", "Kadal", "Merpati", "Kelinci"], "jawaban": 1, "penjelasan": "Reptil berdarah dingin, jadi perlu berjemur."},
+        {"id": "hewan-2-4", "pertanyaan": "Hewan pemakan tumbuhan dan daging disebut...", "opsi": ["Herbivora", "Karnivora", "Omnivora", "Insektivora"], "jawaban": 2, "penjelasan": "Omnivora memakan segala."},
+        {"id": "hewan-2-5", "pertanyaan": "Penyu bertelur di darat, penyu termasuk kelas...", "opsi": ["Pisces", "Reptil", "Amfibi", "Mamalia"], "jawaban": 1, "penjelasan": "Penyu bersisik/bercangkang dan berdarah dingin, jadi reptil."}
+      ]
+    }
+  ]
+}
