@@ -9,6 +9,11 @@ from components.i18n import t
 def navigate_to(page: str, **kwargs):
     """Sets session state for routing and reruns the Streamlit application."""
     st.session_state["current_page"] = page
+    try:
+        st.query_params["page"] = page
+    except Exception:
+        # Backward-compatibility for older Streamlit versions.
+        st.experimental_set_query_params(page=page)
     for k, v in kwargs.items():
         st.session_state[k] = v
     st.rerun()

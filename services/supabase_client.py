@@ -4,7 +4,7 @@ import streamlit as st
 from supabase import Client, create_client
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def get_supabase_client() -> Client:
     """Create one server-side Supabase client from Streamlit secrets."""
     # Prefer a server-only key for backend operations, but keep the configured

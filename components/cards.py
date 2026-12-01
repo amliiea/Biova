@@ -26,15 +26,24 @@ def render_category_card(
     with st.container(key=f"home-card-{category_id}"):
         illustration = "maskot_BIOVA.png" if category_id == "hewan" else "tumbuhan"
         illustration_alt = "Ilustrasi katak BIOVA" if category_id == "hewan" else "Ilustrasi tunas tanaman"
-        st.html(render_icon(illustration, 62, "biova-home-category-art", illustration_alt))
+        illustration_size = 74 if category_id == "hewan" else 62
+        st.html(
+            render_icon(
+                illustration,
+                illustration_size,
+                "biova-home-category-art",
+                illustration_alt,
+                remove_bg=illustration == "maskot_BIOVA.png",
+            )
+        )
         st.html(
             f'<div class="biova-home-category-copy">'
             f'<h3>{html.escape(title)}</h3>'
-            f'<p>{html.escape(description)}</p>'
+            f'<p style="min-height:4.6em">{html.escape(description)}</p>'
             "</div>"
         )
         if st.button(
-            t("home.upload_image"),
+            "Coba Sekarang",
             key=f"home_explore_{category_id}",
             icon=":material/upload:",
             width="content",
@@ -59,7 +68,7 @@ def render_learning_category_card(
             f"""
             <div class="biova-learn-card__header">
                 <div class="biova-learn-card__illustration">
-                    {render_icon(icon, 112, "biova-icon--category", title)}
+                    {render_icon(icon, 112, "biova-icon--category", title, remove_bg=icon == "maskot_BIOVA.png")}
                 </div>
                 <div class="biova-learn-card__copy">
                     <h3>{html.escape(title)}</h3>

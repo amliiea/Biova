@@ -5,9 +5,12 @@ Loads and parses structured educational lessons for animals and plants.
 import json
 from pathlib import Path
 from typing import Dict, Any, List, Optional
+
+import streamlit as st
 from services.config import CONTENT_DIR
 
 
+@st.cache_data(ttl=60, show_spinner=False)
 def load_material_data(category: str) -> Dict[str, Any]:
     """Loads material JSON data for the given category ('hewan' or 'tumbuhan')."""
     file_map = {

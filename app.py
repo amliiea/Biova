@@ -31,6 +31,27 @@ from views.profile import render_profile
 from views.panorama import render_panorama
 
 
+def _read_query_page() -> str | None:
+    try:
+        value = st.query_params.get("page")
+        return str(value) if value else None
+    except Exception:
+        params = st.experimental_get_query_params()
+        values = params.get("page")
+        return values[0] if values else None
+
+
+def _write_query_page(page: str) -> None:
+    try:
+        if st.query_params.get("page") != page:
+            st.query_params["page"] = page
+    except Exception:
+        params = st.experimental_get_query_params()
+        current = (params.get("page") or [None])[0]
+        if current != page:
+            st.experimental_set_query_params(page=page)
+
+
 def main():
     """Main routing and state management loop."""
     # Ensure database is initialized
@@ -47,8 +68,12 @@ def main():
         st.session_state["is_authenticated"] = False
     if st.session_state["authenticated_user"] is not None:
         st.session_state["is_authenticated"] = True
+    query_page = _read_query_page()
+    if query_page and st.session_state.get("current_page") != query_page:
+        st.session_state["current_page"] = query_page
     if "current_page" not in st.session_state:
-        st.session_state["current_page"] = "welcome"
+        st.session_state["current_page"] = query_page or "welcome"
+    _write_query_page(st.session_state["current_page"])
     if "user_stars" not in st.session_state:
         st.session_state["user_stars"] = 0
 
@@ -79,9 +104,11 @@ def main():
                 set_language(selected_language)
                 st.session_state["is_authenticated"] = True
                 st.session_state["current_page"] = "dashboard"
+                _write_query_page("dashboard")
             else:
                 st.error(message)
                 st.session_state["current_page"] = "login"
+                _write_query_page("login")
 
     current_page = st.session_state["current_page"]
     user = st.session_state["authenticated_user"]
@@ -92,6 +119,7 @@ def main():
         user is None or not st.session_state.get("is_authenticated", False)
     ):
         st.session_state["current_page"] = "login"
+        _write_query_page("login")
         current_page = "login"
 
     # View Router Dispatch

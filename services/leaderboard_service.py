@@ -2,10 +2,13 @@
 
 from typing import Any, Dict, List, Optional
 
+import streamlit as st
+
 from services.game_service import calculate_tier
 from services.supabase_client import get_supabase_client
 
 
+@st.cache_data(ttl=60, show_spinner=False)
 def get_leaderboard(limit: Optional[int] = 50) -> List[Dict[str, Any]]:
     client = get_supabase_client()
     users = client.table("users").select("id,username,created_at,profile_photo_path").execute().data or []

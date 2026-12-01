@@ -5,6 +5,7 @@ import html
 import io
 from functools import lru_cache
 from pathlib import Path
+from collections import deque
 
 import streamlit as st
 import logging
@@ -117,13 +118,66 @@ def _read_icon_data(filename: str, remove_bg: bool = False):
         try:
             img = Image.open(io.BytesIO(data)).convert("RGBA")
             arr = np.array(img)
-            # Make near-white pixels transparent.
-            threshold = 245
-            r = arr[..., 0]
-            g = arr[..., 1]
-            b = arr[..., 2]
-            mask = (r >= threshold) & (g >= threshold) & (b >= threshold)
-            arr[..., 3][mask] = 0
+
+            rgb = arr[..., :3].astype(np.int16)
+            h, w = rgb.shape[:2]
+
+            # Infer likely background colors from corner patches, then remove
+            # only pixels connected to the border (prevents deleting interior
+            # highlights like fur spots).
+            sample = max(6, min(h, w) // 25)
+            corners = np.concatenate(
+                [
+                    rgb[:sample, :sample].reshape(-1, 3),
+                    rgb[:sample, -sample:].reshape(-1, 3),
+                    rgb[-sample:, :sample].reshape(-1, 3),
+                    rgb[-sample:, -sample:].reshape(-1, 3),
+                ],
+                axis=0,
+            )
+
+            # Quantize to reduce noise and pick the most common corner colors.
+            quant = (corners // 8) * 8
+            colors, counts = np.unique(quant, axis=0, return_counts=True)
+            top = colors[np.argsort(-counts)][:4]
+            if top.size == 0:
+                top = np.array([[255, 255, 255]], dtype=np.int16)
+
+            tol = 32
+            dist = None
+            for c in top:
+                d = np.sqrt(((rgb - c) ** 2).sum(axis=2))
+                dist = d if dist is None else np.minimum(dist, d)
+            bg_like = dist <= tol
+
+            visited = np.zeros((h, w), dtype=bool)
+            q: deque[tuple[int, int]] = deque()
+            for x in range(w):
+                if bg_like[0, x]:
+                    q.append((0, x))
+                if bg_like[h - 1, x]:
+                    q.append((h - 1, x))
+            for y in range(h):
+                if bg_like[y, 0]:
+                    q.append((y, 0))
+                if bg_like[y, w - 1]:
+                    q.append((y, w - 1))
+
+            while q:
+                y, x = q.popleft()
+                if visited[y, x] or not bg_like[y, x]:
+                    continue
+                visited[y, x] = True
+                if y > 0:
+                    q.append((y - 1, x))
+                if y + 1 < h:
+                    q.append((y + 1, x))
+                if x > 0:
+                    q.append((y, x - 1))
+                if x + 1 < w:
+                    q.append((y, x + 1))
+
+            arr[..., 3][visited] = 0
             out = Image.fromarray(arr, mode="RGBA")
             buf = io.BytesIO()
             out.save(buf, format="PNG")

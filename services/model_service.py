@@ -57,7 +57,7 @@ def load_keras_model(model_path_str: str):
     """Loads a Keras model and caches it across Streamlit reruns."""
     try:
         from tensorflow.keras.models import load_model
-        return load_model(model_path_str)
+        return load_model(model_path_str, compile=False)
     except Exception as e:
         return None
 

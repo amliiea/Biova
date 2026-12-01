@@ -9,6 +9,8 @@ import uuid
 from typing import Dict, Any, List, Optional, Tuple
 from services.config import CONTENT_DIR
 
+import streamlit as st
+
 _LOGGER = logging.getLogger(__name__)
 
 def load_quiz_data(category: str) -> Dict[str, Any]:
@@ -63,6 +65,7 @@ def is_valid_question(question: Any) -> bool:
     )
 
 
+@st.cache_data(ttl=60, show_spinner=False)
 def get_questions(category: str) -> List[Dict[str, Any]]:
     """Returns all valid questions in a category question bank."""
     data = load_quiz_data(category)

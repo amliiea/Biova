@@ -88,7 +88,7 @@ def render_scan():
     identify_clicked = False
     clear_clicked = False
 
-    preview_filename = "tumbuhan.HEIC" if category == "tumbuhan" else "contoh.png"
+    preview_filename = "tumbuhan.png" if category == "tumbuhan" else "contoh.png"
     preview_path = Path(__file__).resolve().parent.parent / "icon" / preview_filename
     with st.container(key="biova-scan-card"):
         st.markdown(
