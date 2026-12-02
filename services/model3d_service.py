@@ -1,14 +1,14 @@
 """BIOVA 3D Model Mapping Service
 Maps identified flora and fauna classes to corresponding 3D .glb assets with existence validation.
 """
-
+import streamlit as st
 from pathlib import Path
 from typing import Dict, Any
 
 from services.config import THREED_DIR
 from services.edukasi_service import get_education_info
 
-
+@st.cache_data(show_spinner=False)
 def get_model3d_info(category: str, class_name: str) -> Dict[str, Any]:
     """Retrieves 3D model path and animation metadata for an identified object.
     Never pretends an asset exists if it is not physically on disk.

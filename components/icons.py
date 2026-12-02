@@ -119,7 +119,7 @@ def _read_icon_data(filename: str, remove_bg: bool = False):
             img = Image.open(io.BytesIO(data)).convert("RGBA")
             arr = np.array(img)
 
-            rgb = arr[..., :3].astype(np.int16)
+            rgb = arr[..., :3].astype(np.int32)
             h, w = rgb.shape[:2]
 
             # Infer likely background colors from corner patches, then remove
