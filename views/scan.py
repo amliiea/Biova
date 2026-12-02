@@ -16,6 +16,7 @@ from services.backend_flow.classification import (
     classify_image,
 )
 from services.config import COLOR_SECONDARY, COLOR_CARD, COLOR_BORDER
+from components.sfx import play_sfx
 
 
 def render_scan():
@@ -52,6 +53,9 @@ def render_scan():
             )
     if "scan_input_method" not in st.session_state:
         st.session_state["scan_input_method"] = ""
+    # Kamera dihapus; pastikan state lama tidak mengaktifkan mode kamera.
+    if st.session_state.get("scan_input_method") == "camera":
+        st.session_state["scan_input_method"] = ""
     if "scan_widget_generation" not in st.session_state:
         st.session_state["scan_widget_generation"] = 0
 
@@ -62,12 +66,8 @@ def render_scan():
         st.session_state.pop("scan_selected_name", None)
 
     upload_widget_key = f"file_uploader_scan_{st.session_state['scan_widget_generation']}"
-    camera_widget_key = f"camera_input_scan_{st.session_state['scan_widget_generation']}"
 
-    if st.session_state["scan_input_method"] == "camera":
-        preview_source = st.session_state.get(camera_widget_key)
-    else:
-        preview_source = st.session_state.get(upload_widget_key)
+    preview_source = st.session_state.get(upload_widget_key)
     if preview_source is None and st.session_state.get("scan_selected_bytes"):
         preview_source = io.BytesIO(st.session_state["scan_selected_bytes"])
         preview_source.name = st.session_state.get("scan_selected_name", "foto.jpg")
@@ -84,7 +84,6 @@ def render_scan():
             st.session_state["scan_selected_name"] = getattr(preview_source, "name", "foto.jpg")
 
     uploaded_file = None
-    camera_photo = None
     identify_clicked = False
     clear_clicked = False
 
@@ -144,14 +143,6 @@ def render_scan():
                     icon=":material/add_a_photo:",
                     use_container_width=True,
                 )
-            elif st.button(
-                "Ambil Foto",
-                key="btn_scan_camera",
-                icon=":material/add_a_photo:",
-                use_container_width=True,
-            ):
-                st.session_state["scan_input_method"] = "camera"
-                st.rerun()
 
     # Check model readiness status
     is_model_ready, model_msg = check_model_availability(category)
@@ -173,17 +164,6 @@ def render_scan():
 
     image_source = uploaded_file
 
-    if st.session_state["scan_input_method"] == "camera" and not preview_valid:
-        # ---- CAMERA INPUT ----
-        with st.container(key="biova-scan-input-control"):
-            camera_photo = st.camera_input(
-                "Ambil foto untuk identifikasi",
-                key=camera_widget_key,
-                label_visibility="collapsed",
-            )
-        if camera_photo is not None:
-            image_source = camera_photo
-
     # ------- PROCESS THE IMAGE (from either source) -------
     if clear_clicked:
         st.session_state["scan_widget_generation"] += 1
@@ -204,6 +184,8 @@ def render_scan():
             # Each completed identification gets its own idempotent reward key.
             # Reusing the same photo in a later scan can earn a new completion star.
             st.session_state["last_scan_reward_id"] = uuid.uuid4().hex
+
+            play_sfx("success")
 
             navigate_to("scan_result")
 

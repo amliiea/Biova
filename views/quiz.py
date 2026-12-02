@@ -12,6 +12,7 @@ from components.navigation import (
     render_bottom_nav,
 )
 from components.theme import apply_theme
+from components.sfx import play_sfx
 from services.config import COLOR_ERROR, COLOR_PRIMARY
 from services.game_service import award_quiz_rewards, is_quiz_completed, mark_quiz_completed
 from services.quiz_service import (
@@ -167,6 +168,8 @@ def render_quiz():
             if selected_option_id is None:
                 st.warning(t("quiz.choose_warning"))
             else:
+                is_correct, _, _ = check_answer(category, question_id, selected_option_id)
+                play_sfx("correct" if is_correct else "wrong")
                 answers[question_id] = selected_option_id
                 checked_ids.add(question_id)
                 quiz_session["answers"] = answers
