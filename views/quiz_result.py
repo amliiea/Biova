@@ -32,6 +32,43 @@ def _result_avatar(row):
 
 def render_quiz_result():
     apply_theme()
+    st.markdown("""
+        <style>
+        /* Tombol kembali */
+        .st-key-quiz-result-back-button button {
+            width: 44px !important;
+            height: 44px !important;
+            min-height: 44px !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 50% !important;
+            background: #f8f7ed !important;
+            box-shadow: none !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        /* Ukuran ikon panah */
+        .st-key-quiz-result-back-button button [data-testid="stIconMaterial"] {
+            font-size: 25px !important;
+            color: #506b4d !important;
+        }
+
+        /* Judul benar-benar di tengah header */
+        .st-key-biova-quiz-result-header {
+            position: relative !important;
+        }
+
+        .quiz-result-page-title {
+            width: 100% !important;
+            text-align: center !important;
+            font-size: 30px !important;
+            font-weight: 700 !important;
+            color: #506b4d !important;
+        }
+        </style>
+    """, unsafe_allow_html=True)
 
     user = st.session_state.get("authenticated_user")
     if not user:
@@ -62,26 +99,38 @@ def render_quiz_result():
     shown_leaders = leaderboard
 
     st.markdown(
-        '<div class="biova-quiz-result-page-marker" aria-hidden="true"></div>'
-        '<div class="biova-edukasi-page-marker" aria-hidden="true"></div>',
+        '<div class="biova-quiz-result-page-marker" aria-hidden="true"></div>',
         unsafe_allow_html=True,
     )
 
     with st.container(key="biova-quiz-result-header"):
-        back_col, title_col, right_spacer_col = st.columns([0.9, 5, 0.9], vertical_alignment="center")
+        back_col, title_col, right_spacer_col = st.columns(
+            [0.9, 5, 0.9],
+            vertical_alignment="center",
+        )
+
         with back_col:
-            with st.container(key="back-edukasi"):
-                render_back_icon_button("learn", "btn_quiz_result_back", t("nav.back"))
+            with st.container(key="quiz-result-back-button"):
+                if st.button(
+                    "",
+                    key="btn_quiz_result_back",
+                    icon=":material/chevron_left:",
+                    help=t("nav.back"),
+):
+                    navigate_to("learn")
+
         with title_col:
             st.markdown(
                 f'<div class="quiz-result-page-title">{html.escape(category_title)}</div>',
                 unsafe_allow_html=True,
             )
+
         with right_spacer_col:
             st.markdown(
                 '<div class="biova-quiz-result-title-spacer" aria-hidden="true"></div>',
                 unsafe_allow_html=True,
             )
+
     if not st.session_state.get("last_quiz_reward_saved", True):
         st.warning(
             "Bintang tetap dihitung untuk sesi ini, tetapi belum tersimpan ke akun. "
@@ -104,7 +153,7 @@ def render_quiz_result():
 
     st.markdown(
         f"""
-        <section class="quiz-result-layout">
+        <section class="quiz-result-layout" style="margin-top:-900px !important;">
             <div class="quiz-result-hero">
                 <div class="quiz-result-mascot">{render_icon("smile.png", 88, "quiz-result-mascot-image", "BIOVA")}</div>
                 <h1>{html.escape(t("quiz.great"))}</h1>
@@ -134,10 +183,20 @@ def render_quiz_result():
         unsafe_allow_html=True,
     )
 
-    if st.button(
-        "Selesai",
-        key="btn_quiz_result_done",
-        icon=":material/check_circle:",
-        width="stretch",
-    ):
-        navigate_to("learn")
+    # Tombol kembali berdasarkan sumber login pengguna
+    if st.session_state.get("nesa_user"):
+        st.link_button(
+            "Kembali ke NesaMate",
+            "https://nesamate.vercel.app/?screen=challenge",
+            icon=":material/arrow_back:",
+            width="stretch",
+        )
+    else:
+        # Tombol untuk pengguna BIOVA biasa
+        if st.button(
+            "Selesai",
+            key="btn_quiz_result_done",
+            icon=":material/check_circle:",
+            width="stretch",
+        ):
+            navigate_to("learn")

@@ -1,119 +1,163 @@
-"""BIOVA Animal Model Training Pipeline
-Trains a 6-class image classification model (Mamalia, Aves, Reptil, Amfibi, Pisces, Invertebrata)
-using Transfer Learning with MobileNetV2 and exports model_hewan.keras with metadata.
+"""BIOVA Animal Model Training (MobileNetV2 transfer learning).
+
+Pemakaian:
+    python training/train_animals.py jenis      # model spesies (Angsa, Ayam, ..., Rusa, Rusa Tutul)
+    python training/train_animals.py kelompok   # model kelompok (Amfibi, Aves, ...)
+
+Dataset: satu folder per kelas, nama folder = nama label persis.
+    datasets/hewan_jenis/<Kelas>/*.jpg
+    datasets/hewan_kelompok/<Kelas>/*.jpg
+Hasil disimpan sebagai *_baru.keras + *_baru.json (list label, urutan = urutan output model).
 """
 
-import os
+import argparse
 import json
+import os
 from pathlib import Path
-import numpy as np
 
-# Safe environment settings
 BASE_DIR = Path(__file__).resolve().parent.parent
 os.environ.setdefault("KERAS_HOME", str(BASE_DIR / ".keras"))
 os.environ.setdefault("MPLCONFIGDIR", str(BASE_DIR / ".matplotlib"))
 
+import numpy as np
 import tensorflow as tf
 from tensorflow.keras import layers, models
 from tensorflow.keras.applications import MobileNetV2
 
-DATASET_DIR = BASE_DIR / "datasets" / "hewan"
-OUTPUT_MODEL_PATH = BASE_DIR / "models" / "model_hewan.keras"
-OUTPUT_LABEL_PATH = BASE_DIR / "models" / "labels" / "label_hewan.json"
+OUT_DIR = BASE_DIR / "models" / "backend_flow"
+
+CONFIGS = {
+    "jenis": {
+        "dataset": BASE_DIR / "datasets" / "hewan_jenis",
+        "model": OUT_DIR / "model_jenis_baru.keras",
+        "labels": OUT_DIR / "label_jenis_baru.json",
+    },
+    "kelompok": {
+        "dataset": BASE_DIR / "datasets" / "hewan_kelompok",
+        "model": OUT_DIR / "model_hewan_ft_baru.keras",
+        "labels": OUT_DIR / "label_kelompok_baru.json",
+    },
+}
 
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 32
-EPOCHS = 15
-CLASSES = ["Mamalia", "Aves", "Reptil", "Amfibi", "Pisces", "Invertebrata"]
+EPOCHS_HEAD = 10      # tahap 1: hanya melatih lapisan atas
+EPOCHS_FINE = 8       # tahap 2: fine-tune sebagian MobileNetV2
+FINE_TUNE_LAYERS = 30
+SEED = 42
+
+# Set False kalau preprocessing (bagi 255) sudah dilakukan di kode aplikasi.
+# Cek: grep -n "255\|preprocess" services/backend_flow/model_service.py
+NORMALIZE_IN_MODEL = True
 
 
-def train():
-    print(f"=== Memulai Pipeline Pelatihan Model Hewan BIOVA ===")
-    print(f"Direktori dataset: {DATASET_DIR}")
+def load_data(dataset_dir: Path):
+    kwargs = dict(validation_split=0.2, seed=SEED, image_size=IMG_SIZE, batch_size=BATCH_SIZE)
+    train_ds = tf.keras.utils.image_dataset_from_directory(dataset_dir, subset="training", **kwargs)
+    val_ds = tf.keras.utils.image_dataset_from_directory(dataset_dir, subset="validation", **kwargs)
+    class_names = train_ds.class_names
+    train_ds = train_ds.prefetch(tf.data.AUTOTUNE)
+    val_ds = val_ds.prefetch(tf.data.AUTOTUNE)
+    return train_ds, val_ds, class_names
 
-    if not DATASET_DIR.exists() or len(os.listdir(DATASET_DIR)) == 0:
-        print(f"PERINGATAN: Direktori dataset {DATASET_DIR} kosong.")
-        print("Harap isi folder kelas dengan foto-foto satwa sebelum menjalankan training.")
-        return
 
-    # Data loaders
-    train_ds = tf.keras.utils.image_dataset_from_directory(
-        DATASET_DIR,
-        validation_split=0.2,
-        subset="training",
-        seed=42,
-        image_size=IMG_SIZE,
-        batch_size=BATCH_SIZE,
-    )
+def class_weights(dataset_dir: Path, class_names):
+    """Bobot kelas agar kelas dengan foto sedikit tidak diabaikan."""
+    exts = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+    counts = [
+        sum(1 for p in (dataset_dir / c).iterdir() if p.suffix.lower() in exts)
+        for c in class_names
+    ]
+    total, n = sum(counts), len(counts)
+    print("Jumlah foto per kelas:", dict(zip(class_names, counts)))
+    return {i: total / (n * max(c, 1)) for i, c in enumerate(counts)}
 
-    val_ds = tf.keras.utils.image_dataset_from_directory(
-        DATASET_DIR,
-        validation_split=0.2,
-        subset="validation",
-        seed=42,
-        image_size=IMG_SIZE,
-        batch_size=BATCH_SIZE,
-    )
 
-    detected_classes = train_ds.class_names
-    print(f"Kelas terdeteksi: {detected_classes}")
-
-    # Data augmentation pipeline (active only during training)
-    data_augmentation = tf.keras.Sequential([
+def build_model(num_classes: int):
+    augment = tf.keras.Sequential([
         layers.RandomFlip("horizontal"),
         layers.RandomRotation(0.15),
-        layers.RandomZoom(0.1),
+        layers.RandomZoom(0.15),
+        layers.RandomContrast(0.15),
     ])
+    base = MobileNetV2(input_shape=(*IMG_SIZE, 3), include_top=False, weights="imagenet")
+    base.trainable = False
 
-    # Transfer Learning Base Model
-    base_model = MobileNetV2(
-        input_shape=(224, 224, 3),
-        include_top=False,
-        weights="imagenet",
-    )
-    base_model.trainable = False  # Freeze pre-trained weights
-
-    # Build classification head
-    inputs = tf.keras.Input(shape=(224, 224, 3))
-    x = data_augmentation(inputs)
-    x = layers.Rescaling(1.0 / 255)(x)
-    x = base_model(x, training=False)
+    inputs = tf.keras.Input(shape=(*IMG_SIZE, 3))
+    x = augment(inputs)
+    if NORMALIZE_IN_MODEL:
+        x = layers.Rescaling(1.0 / 255)(x)
+    x = base(x, training=False)
     x = layers.GlobalAveragePooling2D()(x)
     x = layers.Dropout(0.3)(x)
-    outputs = layers.Dense(len(detected_classes), activation="softmax")(x)
+    outputs = layers.Dense(num_classes, activation="softmax")(x)
+    return models.Model(inputs, outputs), base
 
-    model = models.Model(inputs, outputs)
 
+def compile_model(model, lr):
     model.compile(
-        optimizer=tf.keras.optimizers.Adam(learning_rate=0.001),
+        optimizer=tf.keras.optimizers.Adam(learning_rate=lr),
         loss="sparse_categorical_crossentropy",
         metrics=["accuracy"],
     )
 
-    print("Memulai proses fitting model...")
-    history = model.fit(
-        train_ds,
-        validation_data=val_ds,
-        epochs=EPOCHS,
-    )
 
-    # Save trained model
-    OUTPUT_MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    model.save(str(OUTPUT_MODEL_PATH))
-    print(f"Model berhasil disimpan di: {OUTPUT_MODEL_PATH}")
+def report(model, val_ds, class_names):
+    y_true, y_pred = [], []
+    for images, labels in val_ds:
+        y_true.extend(labels.numpy())
+        y_pred.extend(np.argmax(model.predict(images, verbose=0), axis=1))
+    y_true, y_pred = np.array(y_true), np.array(y_pred)
+    print("\n=== Akurasi per kelas (validasi) ===")
+    for i, name in enumerate(class_names):
+        mask = y_true == i
+        acc = (y_pred[mask] == i).mean() * 100 if mask.any() else 0
+        print(f"{name:15s} {acc:5.1f}%  ({mask.sum()} foto)")
+    print(f"Total: {(y_true == y_pred).mean() * 100:.1f}%")
 
-    # Save label mappings
-    OUTPUT_LABEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    label_meta = {
-        "classes": detected_classes,
-        "input_shape": [224, 224, 3],
-        "normalization": "rescale_1_255",
-        "epochs": EPOCHS,
-    }
-    with open(OUTPUT_LABEL_PATH, "w", encoding="utf-8") as f:
-        json.dump(label_meta, f, indent=2)
-    print(f"Label metadata disimpan di: {OUTPUT_LABEL_PATH}")
+
+def train(mode: str):
+    cfg = CONFIGS[mode]
+    dataset_dir = cfg["dataset"]
+    print(f"=== Latih model '{mode}' ===\nDataset: {dataset_dir}")
+
+    if not dataset_dir.exists() or not any(dataset_dir.iterdir()):
+        print("Dataset kosong/tidak ditemukan. Isi folder kelas dengan foto dulu.")
+        return
+
+    train_ds, val_ds, class_names = load_data(dataset_dir)
+    print("Kelas (urutan output model):", class_names)
+    weights = class_weights(dataset_dir, class_names)
+
+    model, base = build_model(len(class_names))
+    callbacks = [
+        tf.keras.callbacks.EarlyStopping(monitor="val_accuracy", patience=4, restore_best_weights=True),
+    ]
+
+    # Tahap 1: latih lapisan atas saja
+    compile_model(model, 1e-3)
+    model.fit(train_ds, validation_data=val_ds, epochs=EPOCHS_HEAD,
+              class_weight=weights, callbacks=callbacks)
+
+    # Tahap 2: fine-tune sebagian lapisan akhir dengan learning rate kecil
+    base.trainable = True
+    for layer in base.layers[:-FINE_TUNE_LAYERS]:
+        layer.trainable = False
+    compile_model(model, 1e-5)
+    model.fit(train_ds, validation_data=val_ds, epochs=EPOCHS_FINE,
+              class_weight=weights, callbacks=callbacks)
+
+    report(model, val_ds, class_names)
+
+    cfg["model"].parent.mkdir(parents=True, exist_ok=True)
+    model.save(str(cfg["model"]))
+    with open(cfg["labels"], "w", encoding="utf-8") as f:
+        json.dump(class_names, f, ensure_ascii=False)
+    print(f"\nModel : {cfg['model']}\nLabel : {cfg['labels']}")
+    print("Cek hasil, lalu ganti nama file _baru jadi nama aslinya kalau sudah bagus.")
 
 
 if __name__ == "__main__":
-    train()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mode", choices=CONFIGS.keys())
+    train(parser.parse_args().mode)

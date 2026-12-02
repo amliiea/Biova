@@ -136,3 +136,86 @@ def get_or_create_oauth_user(provider: str, provider_subject: str, email: str, d
         return True, _user_payload(row), "Login Google berhasil!"
     except Exception as exc:
         return False, None, f"Terjadi kesalahan saat memproses login Google: {exc}"
+def get_or_create_nesamate_user(
+    visitor_id: int,
+    email: str,
+    display_name: str,
+) -> Tuple[bool, Optional[Dict[str, Any]], str]:
+    """
+    Menghubungkan identitas visitor NesaMate dengan akun BIOVA.
+    Jika email sudah ada, gunakan akun BIOVA tersebut.
+    Jika belum ada, buat akun baru.
+    """
+
+    visitor_id = str(visitor_id or "").strip()
+    email = (email or "").strip().lower()
+    display_name = (display_name or "").strip()
+
+    if not visitor_id:
+        return False, None, "Visitor ID NesaMate tidak valid."
+
+    if not validate_email(email):
+        return False, None, "Email dari NesaMate tidak valid."
+
+    try:
+        client = get_supabase_client()
+
+        # 1. Cari akun NesaMate yang sudah pernah terhubung
+        row = _first(
+            "users",
+            auth_provider="nesamate",
+            provider_subject=visitor_id,
+        )
+
+        # 2. Jika belum ditemukan, cocokkan berdasarkan email
+        if not row:
+            row = _first("users", email=email)
+
+        # 3. Jika akun sudah ada, gunakan akun tersebut
+        if row:
+            return (
+                True,
+                _user_payload(row),
+                "Akun BIOVA berhasil dihubungkan dengan NesaMate.",
+            )
+
+        # 4. Jika belum ada, buat akun BIOVA baru
+        base = re.sub(
+            r"[^a-zA-Z0-9_]",
+            "_",
+            display_name or email.split("@")[0],
+        )
+
+        username = (base or "nesamate_user")[:28]
+        candidate = username
+        suffix = 1
+
+        while _first("users", username=candidate):
+            candidate = f"{username[:24]}_{suffix}"
+            suffix += 1
+
+        inserted = client.table("users").insert({
+            "username": candidate,
+            "email": email,
+            "password_hash": None,
+            "auth_provider": "nesamate",
+            "provider_subject": visitor_id,
+        }).execute().data or []
+
+        row = inserted[0] if inserted else _first("users", email=email)
+
+        if not row:
+            return False, None, "Gagal membuat akun BIOVA dari NesaMate."
+
+        return (
+            True,
+            _user_payload(row),
+            "Akun BIOVA berhasil dibuat melalui NesaMate.",
+        )
+
+    except Exception as exc:
+        return (
+            False,
+            None,
+            f"Gagal menghubungkan akun NesaMate: {exc}",
+        )

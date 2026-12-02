@@ -24,7 +24,24 @@ class ModelUnavailableError(RuntimeError):
 def _pemuat_keras(path):
     import tensorflow as tf
 
-    return tf.keras.models.load_model(str(path), compile=False)
+    # Cache model objects across Streamlit reruns.
+    # Keep this import inside the loader so unit tests without Streamlit can still run.
+    try:
+        import streamlit as st
+    except Exception:
+        return tf.keras.models.load_model(str(path), compile=False)
+
+    @st.cache_resource(show_spinner=False)
+    def _load_cached(path_str: str, mtime_ns: int | None):
+        return tf.keras.models.load_model(path_str, compile=False)
+
+    mtime_ns = None
+    try:
+        mtime_ns = path.stat().st_mtime_ns
+    except OSError:
+        mtime_ns = None
+
+    return _load_cached(str(path), mtime_ns)
 
 
 class ModelKlasifikasi:
@@ -36,6 +53,14 @@ class ModelKlasifikasi:
         self._pemuat = pemuat or _pemuat_keras
         self._model = None
         self._label = None
+        self._model_mtime_ns = None
+        self._label_mtime_ns = None
+
+    def _mtime_ns(self, path):
+        try:
+            return path.stat().st_mtime_ns
+        except OSError:
+            return None
 
     # --- ketersediaan -----------------------------------------------------
     def tersedia(self):
@@ -44,12 +69,22 @@ class ModelKlasifikasi:
         return self.path_model.is_file()
 
     def muat_label(self):
+        # Kalau file label berubah (mis. user mengganti label_jenis.json),
+        # reload supaya hasil langsung mengikuti tanpa perlu restart.
+        if self._label is not None and self.path_label.is_file():
+            mtime_ns = self._mtime_ns(self.path_label)
+            if mtime_ns is not None and mtime_ns == self._label_mtime_ns:
+                return self._label
+            self._label = None
+            self._label_mtime_ns = None
+
         if self._label is not None:
             return self._label
 
         if self.path_label.is_file():
             with self.path_label.open("r", encoding="utf-8") as f:
                 label = json.load(f)
+            self._label_mtime_ns = self._mtime_ns(self.path_label)
         elif self.label_default is not None:
             label = list(self.label_default)
         else:
@@ -65,12 +100,21 @@ class ModelKlasifikasi:
         return label
 
     def muat_model(self):
+        # Sama seperti label: kalau file model berubah, reload.
+        if self._model is not None and self.path_model.is_file():
+            mtime_ns = self._mtime_ns(self.path_model)
+            if mtime_ns is not None and mtime_ns == self._model_mtime_ns:
+                return self._model
+            self._model = None
+            self._model_mtime_ns = None
+
         if self._model is None:
             if not self.path_model.is_file():
                 raise ModelUnavailableError(
                     f"Model {self.nama} tidak ditemukan: {self.path_model}"
                 )
             self._model = self._pemuat(self.path_model)
+            self._model_mtime_ns = self._mtime_ns(self.path_model)
         return self._model
 
     # --- prediksi ---------------------------------------------------------

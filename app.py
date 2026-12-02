@@ -3,7 +3,15 @@ Main application entry point and centralized routing controller.
 """
 
 import streamlit as st
+import time
+
 from components.icons import get_icon_path
+
+from services.nesamate_service import (
+    verify_nesamate_token,
+    send_nesamate_event,
+    generate_event_id,
+)
 
 # Streamlit Page Configuration must be the first Streamlit command
 st.set_page_config(
@@ -16,7 +24,10 @@ st.set_page_config(
 from components.theme import apply_theme
 from components.i18n import init_language, set_language
 from services.db import init_db
-from services.auth_service import get_or_create_oauth_user
+from services.auth_service import (
+    get_or_create_oauth_user,
+    get_or_create_nesamate_user,
+)
 from views.welcome import render_welcome
 from views.auth import render_login, render_register
 from views.dashboard import render_dashboard
@@ -51,6 +62,67 @@ def _write_query_page(page: str) -> None:
         if current != page:
             st.experimental_set_query_params(page=page)
 
+def handle_nesamate_login():
+    """Menangani auto-login pengguna dari NesaMate."""
+
+    if st.session_state.get("nesa_user"):
+        return
+
+    token = st.query_params.get("t")
+
+    if not token:
+        return
+
+    # Verifikasi token ke NesaMate
+    visitor = verify_nesamate_token(token)
+
+    # Hapus token dari URL tanpa menghapus parameter page
+    st.query_params.pop("t", None)
+
+    if not visitor:
+        st.error("Sesi NesaMate tidak valid atau sudah kedaluwarsa.")
+        return
+
+    # Hubungkan akun NesaMate dengan akun BIOVA
+    success, user_data, message = get_or_create_nesamate_user(
+        visitor_id=visitor["visitor_id"],
+        email=visitor["email"],
+        display_name=visitor["display_name"],
+    )
+
+    if not success:
+        st.error(message)
+        return
+
+    # Simpan identitas NesaMate
+    st.session_state["nesa_user"] = visitor
+    st.session_state["nesa_start_ts"] = time.time()
+    st.session_state["nesa_started_sent"] = False
+    st.session_state["nesa_completed_sent"] = False
+
+    # Sinkronisasi sesi login BIOVA
+    st.session_state["authenticated_user"] = user_data
+    st.session_state["is_authenticated"] = True
+    st.session_state["user_stars"] = user_data["stars"]
+    st.session_state["current_page"] = "dashboard"
+
+    set_language(user_data.get("language", "id"))
+    _write_query_page("dashboard")
+
+    # Kirim event started
+    event_id = generate_event_id("started")
+
+    result = send_nesamate_event(
+        visitor_id=visitor["visitor_id"],
+        event_type="started",
+        event_id=event_id,
+    )
+
+    if result is not None:
+        st.session_state["nesa_started_sent"] = True
+        st.session_state["nesa_started_event_id"] = event_id
+
+    st.rerun()
 
 def main():
     """Main routing and state management loop."""
@@ -76,6 +148,9 @@ def main():
     _write_query_page(st.session_state["current_page"])
     if "user_stars" not in st.session_state:
         st.session_state["user_stars"] = 0
+
+    # Auto-login dari NesaMate
+    handle_nesamate_login()
 
     # Streamlit returns from the identity provider to the app homepage in a new
     # session, so synchronize the OIDC identity before dispatching the route.

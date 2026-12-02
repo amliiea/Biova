@@ -258,6 +258,30 @@ const card = document.querySelector(".flip-card");
 const front = card.querySelector(".front");
 const back = card.querySelector(".back");
 const storageKey = {storage_key};
+
+function playFlipClickSfx() {{
+  try {{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {{}});
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(620, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.09, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+    setTimeout(() => {{ try {{ ctx.close(); }} catch (e) {{}} }}, 200);
+  }} catch (e) {{
+    // Ignore autoplay restrictions.
+  }}
+}}
 let flipped = false;
 if (storageKey) {{
   try {{
@@ -275,6 +299,7 @@ const updateCard = () => {{
 }};
 updateCard();
 card.addEventListener("click", () => {{
+  playFlipClickSfx();
   flipped = !flipped;
   updateCard();
   if (storageKey) {{

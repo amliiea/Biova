@@ -13,6 +13,7 @@ SLUG_PER_HEWAN = {
     "Merak": "merak",
     "Merpati": "merpati",
     "Rusa": "rusa",
+    "Rusa Tutul": "rusa tutul",
     "Kijang": "kijang",
 }
 

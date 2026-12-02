@@ -14,6 +14,12 @@ from services.edukasi_service import get_education_info
 from services.model3d_service import get_model3d_info
 from services.game_service import award_upload_star, get_user_stats
 from services.config import COLOR_ERROR
+from components.sfx import play_sfx
+
+
+@st.cache_data(show_spinner=False)
+def _read_model_bytes(model_path_str: str, mtime_ns: int | None):
+    return Path(model_path_str).read_bytes()
 
 
 def render_scan_result():
@@ -66,6 +72,9 @@ def render_scan_result():
 
     if status == "success":
         # ===== SUCCESS STATE =====
+        pending_sfx = st.session_state.pop("_pending_sfx", None)
+        if pending_sfx:
+            play_sfx(str(pending_sfx))
         pred_group = res.get("predicted_group", "Spesies")
         confidence = res.get("confidence", 0.0)
         backend_result = res.get("backend_result", {})
@@ -94,7 +103,13 @@ def render_scan_result():
             if not model_path.is_absolute():
                 model_path = Path(__file__).resolve().parent.parent / model_path
             if model_path.is_file() and model_path.suffix.lower() in {".glb", ".gltf"}:
-                model_bytes = model_path.read_bytes()
+                try:
+                    model_bytes = _read_model_bytes(
+                        str(model_path),
+                        model_path.stat().st_mtime_ns,
+                    )
+                except Exception:
+                    model_bytes = model_path.read_bytes()
 
         object_name = (species_name or pred_group) if model_bytes else "-"
         description = (edu_info or {}).get("description", "")
