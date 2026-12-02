@@ -4,6 +4,18 @@ Main application entry point and centralized routing controller.
 
 import streamlit as st
 import time
+def log_performance(label: str, start_time: float):
+    elapsed = time.perf_counter() - start_time
+    print(f"[BIOVA PERF] {label}: {elapsed:.4f} detik")
+# Konfigurasi Integrasi NesaMate
+NESAMATE_API = "https://nesamate.vercel.app/api"
+
+NESAMATE_POS_KEY = st.secrets.get(
+    "NESAMATE_POS_KEY",
+    "nesa-pos-2-secret-key"
+)
+
+NESAMATE_HOME_URL = "https://nesamate.vercel.app"
 
 from components.icons import get_icon_path
 
@@ -132,12 +144,18 @@ def handle_nesamate_login():
 def main():
     """Main routing and state management loop."""
     # Ensure database is initialized
+    # Performance monitoring: initialization
+    perf_start = time.perf_counter()
     init_db()
-    init_language()
+    log_performance("init_db", perf_start)
 
-    start = time.perf_counter()
+    perf_start = time.perf_counter()
+    init_language()
+    log_performance("init_language", perf_start)
+
+    perf_start = time.perf_counter()
     apply_theme()
-    print(f"[PERF] apply_theme: {time.perf_counter() - start:.3f}s")
+    log_performance("apply_theme", perf_start)
 
     # Session State Initialization
     if "authenticated_user" not in st.session_state:
@@ -155,8 +173,9 @@ def main():
     if "user_stars" not in st.session_state:
         st.session_state["user_stars"] = 0
 
-    # Auto-login dari NesaMate
+    perf_start = time.perf_counter()
     handle_nesamate_login()
+    log_performance("nesamate_login", perf_start)
 
     # Streamlit returns from the identity provider to the app homepage in a new
     # session, so synchronize the OIDC identity before dispatching the route.
@@ -193,7 +212,6 @@ def main():
 
     current_page = st.session_state["current_page"]
     user = st.session_state["authenticated_user"]
-
     # Protected routes check
     public_pages = {"welcome", "login", "register"}
     if current_page not in public_pages and (
@@ -221,7 +239,10 @@ def main():
     }
 
     view_func = routes.get(current_page, render_welcome)
+
+    perf_start = time.perf_counter()
     view_func()
+    log_performance(f"render_{current_page}", perf_start)
 
 
 if __name__ == "__main__":

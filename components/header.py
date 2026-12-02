@@ -6,6 +6,7 @@ Displays the user avatar, greeting, and star counter.
 
 import base64
 import html
+import time
 
 import streamlit as st
 
@@ -26,7 +27,12 @@ def render_header(show_stars: bool = True, show_nav: bool = True):
     )
 
     if user:
+        perf_start = time.perf_counter()
         stats = get_user_stats(user["id"])
+        print(
+        f"[BIOVA PERF] get_user_stats: "
+        f"{time.perf_counter() - perf_start:.4f} detik"
+    )
         # Keep the just-awarded session total visible immediately while still
         # accepting newer totals from the database (for quiz rewards, etc.).
         stars = max(

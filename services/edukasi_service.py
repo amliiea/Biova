@@ -3,11 +3,12 @@ Provides biological facts and descriptive details for recognized animal and plan
 """
 
 import json
+import streamlit as st
 from pathlib import Path
 from typing import Dict, Any, Optional
 from services.config import CONTENT_DIR
 
-
+@st.cache_data(show_spinner=False)
 def get_catalog() -> Dict[str, Any]:
     """Loads the curated species and class catalog from content/spesies.json."""
     path = CONTENT_DIR / "spesies.json"
