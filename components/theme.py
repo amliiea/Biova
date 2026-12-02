@@ -4462,10 +4462,19 @@ def apply_theme():
         display:block !important; visibility:hidden !important;
     }}
 
+    @media (max-width:480px) {{
+        .st-key-biova-scan-title-row .biova-quiz-title-spacer {{
+            width:52px !important; height:52px !important;
+        }}
+    }}
+
     /* Auth and scan use the same back icon button markup and appearance. */
     .st-key-biova-back-navigation div.stButton > button,
+    .st-key-biova-back-navigation [data-testid="stButton"] > button,
     .st-key-biova-scan-title-row div.stButton > button,
-    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back div.stButton > button {{
+    .st-key-biova-scan-title-row [data-testid="stButton"] > button,
+    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back div.stButton > button,
+    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back [data-testid="stButton"] > button {{
         position:relative !important; display:flex !important; align-items:center !important;
         justify-content:center !important; box-sizing:border-box !important;
         width:64px !important; min-width:64px !important; height:64px !important;
@@ -4475,15 +4484,24 @@ def apply_theme():
     }}
     .st-key-biova-back-navigation div.stButton > button::before,
     .st-key-biova-back-navigation div.stButton > button::after,
+    .st-key-biova-back-navigation [data-testid="stButton"] > button::before,
+    .st-key-biova-back-navigation [data-testid="stButton"] > button::after,
     .st-key-biova-scan-title-row div.stButton > button::before,
     .st-key-biova-scan-title-row div.stButton > button::after,
+    .st-key-biova-scan-title-row [data-testid="stButton"] > button::before,
+    .st-key-biova-scan-title-row [data-testid="stButton"] > button::after,
     .stApp:has(.biova-login-page-marker) .st-key-biova-login-back div.stButton > button::before,
-    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back div.stButton > button::after {{
+    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back div.stButton > button::after,
+    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back [data-testid="stButton"] > button::before,
+    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back [data-testid="stButton"] > button::after {{
         display:none !important; content:none !important;
     }}
     .st-key-biova-back-navigation div.stButton > button [data-testid="stIconMaterial"],
+    .st-key-biova-back-navigation [data-testid="stButton"] > button [data-testid="stIconMaterial"],
     .st-key-biova-scan-title-row div.stButton > button [data-testid="stIconMaterial"],
-    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back div.stButton > button [data-testid="stIconMaterial"] {{
+    .st-key-biova-scan-title-row [data-testid="stButton"] > button [data-testid="stIconMaterial"],
+    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back div.stButton > button [data-testid="stIconMaterial"],
+    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back [data-testid="stButton"] > button [data-testid="stIconMaterial"] {{
         position:absolute !important; left:50% !important; top:50% !important;
         display:block !important; visibility:visible !important; opacity:1 !important;
         margin:0 !important; color:#4A6648 !important;
@@ -4492,13 +4510,18 @@ def apply_theme():
         transform:translate(-50%, -50%) !important;
     }}
     .st-key-biova-back-navigation div.stButton > button p,
+    .st-key-biova-back-navigation [data-testid="stButton"] > button p,
     .st-key-biova-scan-title-row div.stButton > button p,
-    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back div.stButton > button p {{
+    .st-key-biova-scan-title-row [data-testid="stButton"] > button p,
+    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back div.stButton > button p,
+    .stApp:has(.biova-login-page-marker) .st-key-biova-login-back [data-testid="stButton"] > button p {{
         margin:0 !important; color:transparent !important; font-size:0 !important; line-height:0 !important;
     }}
     /* This wrapper is shared by auth, scan, lesson, and quiz back buttons. */
     .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button,
-    .stApp:has(.biova-login-page-marker) [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button {{
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon [data-testid="stButton"] > button,
+    .stApp:has(.biova-login-page-marker) [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button,
+    .stApp:has(.biova-login-page-marker) [data-testid="stAppViewContainer"] .st-key-biova-back-icon [data-testid="stButton"] > button {{
         position:relative !important; display:flex !important; align-items:center !important;
         justify-content:center !important; box-sizing:border-box !important;
         width:64px !important; min-width:64px !important; height:64px !important;
@@ -4507,10 +4530,13 @@ def apply_theme():
         box-shadow:none !important; overflow:hidden !important;
     }}
     .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button::before,
-    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button::after {{
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button::after,
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon [data-testid="stButton"] > button::before,
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon [data-testid="stButton"] > button::after {{
         display:none !important; content:none !important;
     }}
-    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button [data-testid="stIconMaterial"] {{
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button [data-testid="stIconMaterial"],
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon [data-testid="stButton"] > button [data-testid="stIconMaterial"] {{
         position:absolute !important; left:50% !important; top:50% !important;
         display:block !important; visibility:visible !important; opacity:1 !important;
         margin:0 !important; color:#4A6648 !important;
@@ -4518,10 +4544,12 @@ def apply_theme():
         font-weight:650 !important; font-variation-settings:'FILL' 0, 'wght' 650, 'GRAD' 0, 'opsz' 32 !important;
         transform:translate(-50%, -50%) !important;
     }}
-    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button p {{
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button p,
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon [data-testid="stButton"] > button p {{
         margin:0 !important; color:transparent !important; font-size:0 !important; line-height:0 !important;
     }}
-    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button:hover {{
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon div.stButton > button:hover,
+    .stApp [data-testid="stAppViewContainer"] .st-key-biova-back-icon [data-testid="stButton"] > button:hover {{
         background:#F9F7EB !important; box-shadow:0 0 10px rgba(74,102,72,.22) !important;
     }}
     .st-key-biova-login-back div.stButton > button,
@@ -4657,7 +4685,7 @@ def apply_theme():
     /* Quiz completion page: scoped to its marker so other cards stay untouched. */
     .stApp:has(.biova-quiz-result-page-marker) .quiz-result-layout {{
         box-sizing:border-box !important; width:min(100%, 610px) !important;
-        margin:-20px auto 0 !important; padding:0 !important;
+        margin:-20px auto 0; padding:0 !important;
         display:flex !important; flex-direction:column !important; gap:16px !important;
         color:#203E30 !important;
     }}
@@ -4680,7 +4708,7 @@ def apply_theme():
     }}
     .stApp:has(.biova-quiz-result-page-marker) .quiz-result-page-title {{
         position:relative !important;
-        top:-12px !important;
+        top:0 !important;
         width:100% !important;
         color:#4A6648 !important;
         font-size:clamp(28px, 6vw, 36px) !important;
@@ -4694,7 +4722,7 @@ def apply_theme():
 
     /* Fallback: ensure quiz-result header title shifts up even if :has() is unsupported. */
     .st-key-biova-quiz-result-header [data-testid="stColumn"]:nth-child(2) [data-testid="stMarkdownContainer"] {{
-        margin-top:-12px !important;
+       top:0 !important;
     }}
     .stApp:has(.biova-quiz-result-page-marker) .biova-quiz-result-title-spacer {{
         width:58px !important; height:58px !important;
@@ -4702,6 +4730,38 @@ def apply_theme():
     }}
     .stApp:has(.biova-quiz-result-page-marker) .st-key-back-edukasi .st-key-biova-back-icon,
     .stApp:has(.biova-quiz-result-page-marker) .st-key-back-edukasi .st-key-biova-back-icon div.stButton > button {{
+    .stApp:has(.biova-quiz-result-page-marker) .biova-quiz-result-title-spacer {{
+    width:58px !important; height:58px !important;
+    display:block !important; visibility:hidden !important;
+}}
+
+.stApp:has(.biova-quiz-result-page-marker) .st-key-back-edukasi .st-key-biova-back-icon,
+.stApp:has(.biova-quiz-result-page-marker) .st-key-back-edukasi .st-key-biova-back-icon div.stButton > button {{
+    width:58px !important; min-width:58px !important; max-width:58px !important;
+    height:58px !important; min-height:58px !important; max-height:58px !important;
+    border-radius:50% !important; background:#F9F7EB !important;
+}}
+
+/* TAMBAHKAN CSS TOMBOL KEMBALI HASIL KUIS DI SINI */
+.stApp:has(.biova-quiz-result-page-marker) .st-key-quiz-result-back-button button {{
+    width:52px !important;
+    height:52px !important;
+    min-width:52px !important;
+    min-height:52px !important;
+    padding:0 !important;
+    border-radius:50% !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    background:#F9F7EB !important;
+    border:none !important;
+    box-shadow:none !important;
+}}
+
+.stApp:has(.biova-quiz-result-page-marker) .st-key-quiz-result-back-button button [data-testid="stIconMaterial"] {{
+    font-size:25px !important;
+    color:#4A6648 !important;
+}}
         width:58px !important; min-width:58px !important; max-width:58px !important;
         height:58px !important; min-height:58px !important; max-height:58px !important;
         border-radius:50% !important; background:#F9F7EB !important;
@@ -4836,7 +4896,7 @@ def apply_theme():
     }}
     .stApp:has(.biova-quiz-result-page-marker) .st-key-btn_quiz_result_done div.stButton > button:hover {{ background:#4A6648 !important; }}
     @media (max-width:480px) {{
-        .stApp:has(.biova-quiz-result-page-marker) .quiz-result-layout {{ gap:12px !important; margin-top:0 !important; padding-top:0 !important; }}
+        .stApp:has(.biova-quiz-result-page-marker) .quiz-result-layout {{ gap:12px !important; padding-top:0 !important; }}
         .stApp:has(.biova-quiz-result-page-marker) .quiz-result-rank-card,
         .stApp:has(.biova-quiz-result-page-marker) .quiz-result-stat-card {{ min-height:92px !important; }}
         .stApp:has(.biova-quiz-result-page-marker) .quiz-result-leaderboard-card {{ padding:12px !important; }}
