@@ -4,6 +4,7 @@ import io
 import os
 import uuid
 from pathlib import Path
+import streamlit as st
 
 from PIL import Image, ImageOps
 
@@ -18,6 +19,7 @@ ALLOWED_PROFILE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 PROFILE_CROP_CANVAS_SIZE = 320
 
 
+@st.cache_data(ttl=300, show_spinner=False)
 def get_profile_photo_path(user_id: int):
     rows = (get_supabase_client().table("users").select("profile_photo_path")
             .eq("id", int(user_id)).limit(1).execute().data or [])
@@ -122,7 +124,8 @@ def validate_and_save_profile_photo(
         except Exception:
             pass
         return False, "Foto profil gagal disimpan.", None
-
+    
+    get_profile_photo_path.clear()
     return True, "Foto profil berhasil diperbarui.", path
 
 
@@ -132,6 +135,7 @@ def remove_profile_photo(user_id: int) -> tuple[bool, str]:
         get_supabase_client().table("users").update({"profile_photo_path": None}).eq("id", int(user_id)).execute()
         if path and path.parent == PROFILE_DIR:
             path.unlink(missing_ok=True)
+        get_profile_photo_path.clear()
         return True, "Foto profil berhasil dihapus."
     except Exception:
         return False, "Foto profil gagal dihapus."
