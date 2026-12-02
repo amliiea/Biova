@@ -104,10 +104,15 @@ def handle_nesamate_login():
     st.session_state["authenticated_user"] = user_data
     st.session_state["is_authenticated"] = True
     st.session_state["user_stars"] = user_data["stars"]
-    st.session_state["current_page"] = "dashboard"
+    # Pengguna NesaMate tetap harus melewati onboarding.
+    st.session_state["welcome_onboarded"] = False
+    st.session_state["onboarding_step"] = 1
+
+    # Arahkan ke halaman onboarding.
+    st.session_state["current_page"] = "welcome"
 
     set_language(user_data.get("language", "id"))
-    _write_query_page("dashboard")
+    _write_query_page("welcome")
 
     # Kirim event started
     event_id = generate_event_id("started")
@@ -130,8 +135,9 @@ def main():
     init_db()
     init_language()
 
-    # Apply global custom styles
+    start = time.perf_counter()
     apply_theme()
+    print(f"[PERF] apply_theme: {time.perf_counter() - start:.3f}s")
 
     # Session State Initialization
     if "authenticated_user" not in st.session_state:
