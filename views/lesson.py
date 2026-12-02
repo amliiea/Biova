@@ -6,7 +6,7 @@ import streamlit as st
 from components.theme import apply_theme
 from components.header import render_header
 from components.icons import render_icon, get_animal_class_icon, get_plant_topic_icon
-from components.navigation import navigate_to, render_back_button, render_bottom_nav
+from components.navigation import navigate_to, render_back_icon_button, render_bottom_nav
 from components.i18n import (
     get_collection_flip_copy,
     get_material_flip_copy,
@@ -98,13 +98,6 @@ def _render_detail(category: str, cards: list, card_index: int):
     original = cards[card_index]
     card = localize_material_card(original)
     icon_name = _get_card_icon(category, original)
-
-    render_back_button(
-        "lesson",
-        compact=True,
-        key="btn_back_to_collection",
-        state_updates={"lesson_detail_mode": False},
-    )
     st.markdown(
         f'<div class="biova-detail-heading"><span>{html.escape(str(card.get("class_name", card.get("topic_name", ""))))}</span>'
         f'<h2>{html.escape(str(card.get("title", "")))}</h2></div>',
@@ -154,7 +147,6 @@ def render_lesson():
         navigate_to("login")
         return
 
-    render_header(show_stars=True)
     category = st.session_state.get("learning_category", "hewan")
     cat_title = t("category.animals") if category == "hewan" else t("category.plants")
 
@@ -167,19 +159,44 @@ def render_lesson():
     current_idx = max(0, min(int(st.session_state.get("current_card_index", 0)), len(cards) - 1))
     st.session_state["current_card_index"] = current_idx
 
+    st.markdown(
+        '<div class="biova-edukasi-page-marker" aria-hidden="true"></div>',
+        unsafe_allow_html=True,
+    )
+    with st.container(key="biova-scan-title-row"):
+        back_col, title_col, spacer_col = st.columns(
+            [0.9, 5, 0.9],
+            vertical_alignment="center",
+        )
+        with back_col:
+            with st.container(key="back-edukasi"):
+                if detail_mode:
+                    render_back_icon_button(
+                        "lesson",
+                        "btn_back_to_collection",
+                        "Kembali ke Materi",
+                        state_updates={"lesson_detail_mode": False},
+                    )
+                else:
+                    render_back_icon_button(
+                        "learn",
+                        "btn_back_lesson_collection",
+                        "Kembali ke Edukasi",
+                    )
+        with title_col:
+            st.markdown(
+                f'<div class="biova-scan-title">Materi {html.escape(str(cat_title))}</div>',
+                unsafe_allow_html=True,
+            )
+        with spacer_col:
+            st.markdown(
+                '<div class="biova-quiz-title-spacer" aria-hidden="true"></div>',
+                unsafe_allow_html=True,
+            )
+
     if detail_mode:
         _render_detail(category, cards, current_idx)
     else:
-        render_back_button(
-            "learn",
-            compact=True,
-            key="btn_back_lesson_collection",
-        )
-        st.markdown(
-            f'<div class="biova-lesson-heading"><span>{cat_title}</span>'
-            f'<h2>{t("lesson.collection").format(category=cat_title)}</h2></div>',
-            unsafe_allow_html=True,
-        )
         _render_card_grid(category, cards, user["id"])
 
     render_bottom_nav(current_active="learn")

@@ -24,7 +24,24 @@ class ModelUnavailableError(RuntimeError):
 def _pemuat_keras(path):
     import tensorflow as tf
 
-    return tf.keras.models.load_model(str(path), compile=False)
+    # Cache model objects across Streamlit reruns.
+    # Keep this import inside the loader so unit tests without Streamlit can still run.
+    try:
+        import streamlit as st
+    except Exception:
+        return tf.keras.models.load_model(str(path), compile=False)
+
+    @st.cache_resource(show_spinner=False)
+    def _load_cached(path_str: str, mtime_ns: int | None):
+        return tf.keras.models.load_model(path_str, compile=False)
+
+    mtime_ns = None
+    try:
+        mtime_ns = path.stat().st_mtime_ns
+    except OSError:
+        mtime_ns = None
+
+    return _load_cached(str(path), mtime_ns)
 
 
 class ModelKlasifikasi:

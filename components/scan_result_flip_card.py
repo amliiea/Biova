@@ -235,6 +235,30 @@ const card = document.querySelector('.flip-card');
 const front = card.querySelector('.front');
 const back = card.querySelector('.back');
 const modelViewer = card.querySelector('.model-viewer');
+
+function playFlipClickSfx() {{
+  try {{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {{}});
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(620, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.09, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+    setTimeout(() => {{ try {{ ctx.close(); }} catch (e) {{}} }}, 200);
+  }} catch (e) {{
+    // Ignore autoplay restrictions.
+  }}
+}}
 function measureFace(face) {{
   const oldPosition = face.style.position;
   const oldInset = face.style.inset;
@@ -268,6 +292,7 @@ window.addEventListener('resize', fitCardToContent);
 document.querySelectorAll('img').forEach((image) => image.addEventListener('load', fitCardToContent));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCardToContent);
 card.addEventListener('click', () => {{
+  playFlipClickSfx();
   const flipped = card.classList.toggle('is-flipped');
   card.setAttribute('aria-pressed', String(flipped));
   card.setAttribute('aria-label', flipped ? 'Balik kartu untuk kembali ke hasil' : 'Balik kartu untuk melihat informasi objek');

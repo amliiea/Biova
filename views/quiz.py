@@ -58,6 +58,10 @@ def _render_quiz_header(category: str) -> None:
 def render_quiz():
     apply_theme()
 
+    pending_sfx = st.session_state.pop("_pending_sfx", None)
+    if pending_sfx:
+        play_sfx(str(pending_sfx))
+
     user = st.session_state.get("authenticated_user")
     if not user:
         navigate_to("login")
@@ -169,7 +173,7 @@ def render_quiz():
                 st.warning(t("quiz.choose_warning"))
             else:
                 is_correct, _, _ = check_answer(category, question_id, selected_option_id)
-                play_sfx("correct" if is_correct else "wrong")
+                st.session_state["_pending_sfx"] = "correct" if is_correct else "wrong"
                 answers[question_id] = selected_option_id
                 checked_ids.add(question_id)
                 quiz_session["answers"] = answers

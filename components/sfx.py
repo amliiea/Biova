@@ -24,6 +24,11 @@ def play_sfx(kind: str = "success") -> None:
             if (!AudioCtx) return;
 
             const ctx = new AudioCtx();
+            if (ctx.state === 'suspended') {{
+              // Some browsers (especially mobile) require a user gesture.
+              // We still try; if blocked, it will just no-op.
+              ctx.resume().catch(() => {{}});
+            }}
             const now = ctx.currentTime;
 
             function beep(freq, start, duration, type='sine', gain=0.12) {{
@@ -54,7 +59,7 @@ def play_sfx(kind: str = "success") -> None:
             }}
 
             // Close context after sound ends.
-            setTimeout(() => {{ try {{ ctx.close(); }} catch (e) {{}} }}, 400);
+            setTimeout(() => {{ try {{ ctx.close(); }} catch (e) {{}} }}, 450);
           }} catch (e) {{
             // Ignore autoplay restrictions or unsupported browsers.
           }}

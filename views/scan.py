@@ -185,8 +185,7 @@ def render_scan():
             # Reusing the same photo in a later scan can earn a new completion star.
             st.session_state["last_scan_reward_id"] = uuid.uuid4().hex
 
-            play_sfx("success")
-
+            st.session_state["_pending_sfx"] = "success"
             navigate_to("scan_result")
 
     if image_source is not None and not preview_valid:
