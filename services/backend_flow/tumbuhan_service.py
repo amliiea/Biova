@@ -18,6 +18,12 @@ def identifikasi_tumbuhan(gambar_bytes, model=None):
         kelas, conf, _ = model.prediksi(gambar_bytes)
     except ModelUnavailableError as e:
         return {**dasar, "status": "model_tidak_tersedia", "catatan": str(e)}
+    except Exception as e:
+        return {
+            **dasar,
+            "status": "model_tidak_tersedia",
+            "catatan": f"Model tumbuhan bermasalah: {e}",
+        }
 
     if conf < config.THRESHOLD_TUMBUHAN:
         return {**dasar, "status": "tidak_dikenali", "confidence": float(conf),

@@ -117,6 +117,7 @@ KELOMPOK_PER_HEWAN = {
     "Merak": "Aves",
     "Merpati": "Aves",
     "Rusa": "Mamalia",
+    "Rusa Tutul": "Mamalia",
     "Kijang": "Mamalia",
 }
 
@@ -128,6 +129,7 @@ RINGKASAN_HEWAN = {
     "Merak": "Merak adalah burung dari kelompok ayam-ayaman; pada beberapa jenis, jantan memamerkan bulu ekor.",
     "Merpati": "Merpati adalah burung yang dikenal memiliki kemampuan orientasi dan kembali ke tempat asalnya.",
     "Rusa": "Rusa adalah mamalia pemamah biak; pada banyak jenis, rusa jantan memiliki tanduk yang tumbuh kembali.",
+    "Rusa Tutul": "Rusa tutul adalah mamalia pemamah biak dengan corak bintik-bintik putih pada tubuhnya.",
     "Kijang": "Kijang adalah mamalia pemamah biak berkaki ramping yang lincah berlari; kijang jantan memiliki tanduk kecil yang tidak bercabang banyak.",
 }
 
@@ -218,6 +220,19 @@ EDUKASI_HEWAN = {
         "habitat": "Hutan, semak, dan padang rumput.",
         "fakta": ["Kijang dikenal pandai berlari dan melompat untuk menghindari bahaya."],
     },
+    "Rusa Tutul": {
+    "ciri": [
+        "Tubuh berwarna cokelat kemerahan dengan bintik-bintik putih.",
+        "Memiliki kaki panjang dan ramping.",
+        "Rusa jantan memiliki tanduk bercabang tiga."
+    ],
+    "makanan": "Rumput, daun, buah-buahan, dan tunas tanaman.",
+    "habitat": "Hutan tropis, padang rumput, dan kawasan hutan terbuka.",
+    "fakta": [
+        "Bintik-bintik putih pada tubuhnya tetap terlihat meskipun sudah dewasa.",
+        "Rusa tutul berasal dari India dan Sri Lanka."
+    ],
+},
 }
 
 

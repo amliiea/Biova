@@ -130,8 +130,10 @@ body {{ font-family:'Nunito Sans','Segoe UI',sans-serif; color:#263B28; }}
 .object-label {{ margin:8px 0 0; color:#4A6648; font-size:16px; line-height:1.3; }}
 .object-name {{ margin:0; color:#263B28; font-size:clamp(20px,5.5vw,32px); font-weight:900; line-height:1.15; overflow-wrap:anywhere; }}
 .photo {{
-  display:block; flex:0 0 auto; min-height:0; width:90%; height:clamp(340px,56svh,584px);
-  max-height:none; object-fit:cover; border-radius:18px;
+  display:block; flex:0 0 auto; min-height:0; width:90%;
+  height:clamp(340px,56svh,584px);
+  object-fit:cover;
+  border-radius:18px;
 }}
 .badge {{
   flex:none; max-width:100%; margin-top:0; padding:6px 16px; border:1px solid #4A6648;
@@ -202,7 +204,7 @@ body {{ font-family:'Nunito Sans','Segoe UI',sans-serif; color:#263B28; }}
     width:88px;
     height:88px;
   }}
-  .photo {{ height:clamp(250px,44svh,320px); }}
+  .photo {{ width:100%; height:clamp(250px,44svh,320px); }}
   .description {{ margin-top:8px; }}
   .description {{ width:calc(100% + 16px); margin-left:-8px; }}
   .model-viewer {{ height:220px; flex-basis:220px; min-height:220px; }}
@@ -240,7 +242,16 @@ function measureFace(face) {{
   face.style.position = 'relative';
   face.style.inset = 'auto';
   face.style.height = 'auto';
-  const measured = Math.ceil(Math.max(face.getBoundingClientRect().height, face.scrollHeight));
+  // Ukur tinggi visual konten (bukan tinggi layout sebelum elemen di-shift ke atas).
+  const faceRect = face.getBoundingClientRect();
+  const computed = window.getComputedStyle(face);
+  const paddingBottom = parseFloat(computed.paddingBottom) || 0;
+  let maxBottom = faceRect.top;
+  Array.from(face.children).forEach((child) => {{
+    const rect = child.getBoundingClientRect();
+    if (rect.height > 0) maxBottom = Math.max(maxBottom, rect.bottom);
+  }});
+  const measured = Math.ceil(Math.max(0, (maxBottom - faceRect.top) + paddingBottom));
   face.style.position = oldPosition;
   face.style.inset = oldInset;
   face.style.height = oldHeight;

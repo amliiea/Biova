@@ -31,11 +31,17 @@ def _kosong(status, catatan):
 
 
 def _coba(model, gambar_bytes):
-    """Jalankan model; None jika filenya belum ada."""
+    """Jalankan model.
+
+    Mengembalikan (hasil, error). Kalau file model belum ada -> (None, None).
+    Kalau model/label bermasalah -> (None, pesan_error).
+    """
     try:
-        return model.prediksi(gambar_bytes)
+        return model.prediksi(gambar_bytes), None
     except ModelUnavailableError:
-        return None
+        return None, None
+    except Exception as e:
+        return None, f"Model {model.nama} bermasalah: {e}"
 
 
 def identifikasi_hewan(gambar_bytes, jenis=None, kelompok=None):
@@ -47,14 +53,18 @@ def identifikasi_hewan(gambar_bytes, jenis=None, kelompok=None):
     jenis = jenis or model_jenis
     kelompok = kelompok or model_kelompok
 
-    hasil_jenis = _coba(jenis, gambar_bytes)
-    hasil_kelompok = _coba(kelompok, gambar_bytes)
+    hasil_jenis, err_jenis = _coba(jenis, gambar_bytes)
+    hasil_kelompok, err_kelompok = _coba(kelompok, gambar_bytes)
+    err_model = " | ".join(x for x in (err_jenis, err_kelompok) if x)
 
     if hasil_jenis is None and hasil_kelompok is None:
         return _kosong(
             "model_tidak_tersedia",
-            "Model hewan belum ada di folder models/ "
-            "(model_jenis.keras dan model_hewan_ft.keras).",
+            (
+                err_model
+                or "Model hewan belum ada di folder models/ "
+                "(model_jenis.keras dan model_hewan_ft.keras)."
+            ),
         )
 
     nama, conf_nama = None, 0.0
@@ -75,9 +85,27 @@ def identifikasi_hewan(gambar_bytes, jenis=None, kelompok=None):
             nama = None  # ragu: pakai kelompok saja
 
     if nama is not None:
-        kelompok_final = KELOMPOK_PER_HEWAN[nama]
-        tingkat, confidence = "nama", conf_nama
-        catatan = ""
+        kelompok_final = KELOMPOK_PER_HEWAN.get(nama)
+        if kelompok_final is None:
+            # Nama terdeteksi tapi belum ada di katalog edukasi.
+            # Jangan error; fallback ke kelompok jika tersedia.
+            if kel is not None:
+                nama_asli = nama
+                nama = None
+                kelompok_final = kel
+                tingkat, confidence = "kelompok", conf_kel
+                catatan = (
+                    f"Nama hewan '{nama_asli}' belum ada di katalog, jadi yang ditampilkan "
+                    f"adalah informasi umum kelompok {kel}."
+                )
+            else:
+                return _kosong(
+                    "tidak_dikenali",
+                    f"Nama hewan '{nama}' belum ada di katalog pembelajaran.",
+                )
+        else:
+            tingkat, confidence = "nama", conf_nama
+            catatan = ""
     elif kel is not None:
         kelompok_final = kel
         tingkat, confidence = "kelompok", conf_kel
