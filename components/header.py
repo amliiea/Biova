@@ -12,7 +12,7 @@ import streamlit as st
 from components.i18n import t
 from components.icons import get_icon_base64
 from components.navigation import render_home_nav
-from services.profile_service import get_profile_photo_path
+from services.profile_service import get_profile_photo_base64
 from services.game_service import get_user_stats
 
 
@@ -66,12 +66,9 @@ def render_header(
 
     if user:
         try:
-            photo = get_profile_photo_path(user["id"])
+            photo_data = get_profile_photo_base64(user["id"])
 
-            if photo:
-                photo_data = base64.b64encode(
-                    photo.read_bytes()
-                ).decode("ascii")
+            if photo_data:
 
                 photo_html = (
                     '<img class="biova-header-photo" '

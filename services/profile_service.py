@@ -1,5 +1,6 @@
 """Supabase Storage profile photo management and validation."""
 
+import base64
 import io
 from pathlib import Path
 from typing import Optional
@@ -81,6 +82,31 @@ def get_profile_photo_path(user_id: int) -> Optional[Path]:
     except Exception as error:
         print(f"Gagal mengambil foto profil: {error}")
         return None
+
+
+@st.cache_data(show_spinner=False, max_entries=256)
+def _small_photo_base64(path_str: str, mtime_ns: int, max_px: int) -> str:
+    """Downscaled PNG of a profile photo (cache key includes the file mtime)."""
+    with Image.open(path_str) as img:
+        img = img.convert("RGBA")
+        img.thumbnail((max_px, max_px), Image.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, format="PNG", optimize=True)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def get_profile_photo_base64(user_id: int, max_px: int = 160) -> Optional[str]:
+    """Profile photo as small base64 PNG for avatars (it is shown at most ~124px)."""
+    photo = get_profile_photo_path(user_id)
+    if not photo:
+        return None
+    try:
+        return _small_photo_base64(str(photo), photo.stat().st_mtime_ns, max_px)
+    except Exception:
+        try:
+            return base64.b64encode(Path(photo).read_bytes()).decode("ascii")
+        except Exception:
+            return None
 
 
 # =========================================================

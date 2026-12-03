@@ -3,6 +3,8 @@ Provides responsive styling matching the design system for both desktop and mobi
 Carefully scoped to avoid overriding Streamlit's internal icon fonts.
 """
 
+import re
+from functools import lru_cache
 import streamlit as st
 from services.config import (
     COLOR_BG,
@@ -17,11 +19,25 @@ from services.config import (
 )
 
 
+@lru_cache(maxsize=4)
+def _minify_css(css: str) -> str:
+    """Strip comments and redundant whitespace (~20% less data on every rerun)."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\s+", " ", css)
+    return re.sub(r"\s*([{};])\s*", r"\1", css)
+
+
 def apply_theme():
     """Injects custom CSS to style the Streamlit app to match BIOVA UI specifications.
     Includes responsive breakpoints for desktop (>768px) and mobile (<=768px).
     Font selectors are scoped to avoid breaking Material Icons/Symbols used by Streamlit.
     """
+    # The ~220 KB stylesheet only needs to be sent once per script run. app.py
+    # resets this flag at the start of every run; views that call
+    # apply_theme() again in the same run are skipped (no duplicate payload).
+    if st.session_state.get("_biova_theme_applied"):
+        return
+    st.session_state["_biova_theme_applied"] = True
     css = f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -5211,4 +5227,4 @@ def apply_theme():
 
     </style>
     """
-    st.html(css)
+    st.html(_minify_css(css))

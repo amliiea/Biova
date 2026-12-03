@@ -7,6 +7,26 @@ from io import BytesIO
 from components.icons import get_icon_base64
 
 
+def _card_photo_base64(image, max_px: int = 1000) -> str:
+    """Display-size JPEG of the user's photo.
+
+    The card shows the photo at most ~450px wide, so sending the full-resolution
+    PNG (often 15-30 MB as base64 for a phone photo) only made the page slow.
+    """
+    from PIL import Image
+
+    display = image.copy()
+    display.thumbnail((max_px, max_px), Image.LANCZOS)
+    if display.mode != "RGB":
+        background = Image.new("RGB", display.size, (249, 247, 235))
+        rgba = display.convert("RGBA")
+        background.paste(rgba, mask=rgba.split()[-1])
+        display = background
+    buffer = BytesIO()
+    display.save(buffer, format="JPEG", quality=88, optimize=True)
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
 def build_scan_result_flip_card_html(
     *,
     image,
@@ -19,9 +39,7 @@ def build_scan_result_flip_card_html(
     additional_info: dict | None = None,
 ) -> str:
     """Build the responsive front/back result card as an isolated HTML document."""
-    image_buffer = BytesIO()
-    image.save(image_buffer, format="PNG")
-    image_data = base64.b64encode(image_buffer.getvalue()).decode("ascii")
+    image_data = _card_photo_base64(image)
     mascot_data = get_icon_base64("smile.png") or ""
     model_data = (
         base64.b64encode(model_bytes).decode("ascii")
@@ -220,7 +238,7 @@ body {{ font-family:'Nunito Sans','Segoe UI',sans-serif; color:#263B28; }}
       <img class="mascot" src="data:image/png;base64,{mascot_data}" alt="Maskot BIOVA">
       <h1 class="success-title">Objek Berhasil Terdeteksi!</h1>
       {object_heading}
-      <img class="photo" src="data:image/png;base64,{image_data}" alt="Foto objek yang berhasil dikenali">
+      <img class="photo" src="data:image/jpeg;base64,{image_data}" alt="Foto objek yang berhasil dikenali">
       <span class="badge">{safe_class}</span>
       <div class="description"><strong>Deskripsi Singkat:</strong><p>{safe_description}</p></div>
       <span class="flip-hint">Sentuh kartu untuk melihat informasi lainnya ↻</span>
