@@ -13,7 +13,7 @@ from services.supabase_client import get_supabase_client
 # CONFIGURATION
 # =========================================================
 
-NESAMATE_COMPLETION_STARS = 10
+NESAMATE_COMPLETION_STARS = 5
 
 
 # =========================================================
@@ -202,7 +202,7 @@ def sync_nesamate_completion(
 ) -> bool:
     """
     Mengirim event completed ke NesaMate ketika pengguna
-    NesaMate mencapai minimal 10 bintang BIOVA.
+    NesaMate mencapai minimal 5 bintang BIOVA.
 
     Menggunakan event_id tetap agar pengiriman ulang
     dapat dikenali sebagai event yang sama oleh server.
@@ -235,7 +235,7 @@ def sync_nesamate_completion(
         return False
 
     # ID stabil untuk mencegah event completed ganda.
-    event_id = f"biova-{visitor_id}-completed-10-stars"
+    event_id = f"biova-{visitor_id}-completed-5-stars"
 
     # Hitung durasi sejak pengguna masuk melalui NesaMate.
     start_ts = st.session_state.get("nesa_start_ts")

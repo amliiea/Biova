@@ -64,6 +64,8 @@ def apply_theme():
         background:var(--biova-page-background) !important;
         background-attachment:fixed;
         font-family:var(--biova-font) !important;
+        overflow-y:auto !important;
+        -webkit-overflow-scrolling:touch;
     }}
     .stApp div[data-testid="stMarkdownContainer"],
     [data-testid="stMarkdownContainer"] :not(span[class*="material"]):not([data-testid="stIconMaterial"]) {{
@@ -162,27 +164,29 @@ def apply_theme():
         margin: 0 auto !important;
     }}
 
-    /* Mobile (<= 768px) */
-    @media (max-width: 768px) {{
+    /* Tablet: keep the same mobile-sized app composition. */
+    @media (min-width: 600px) and (max-width: 1023px) {{
+        .block-container {{
+            max-width: 360px !important;
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }}
+        [data-testid="stHorizontalBlock"] {{
+            gap: 10px !important;
+        }}
+        [data-testid="stColumn"] {{
+            min-width: 0 !important;
+        }}
+    }}
+
+    /* Actual phone viewport: use the available screen width. */
+    @media (max-width: 599px) {{
         .block-container {{
             max-width: 100% !important;
             padding-top: 20px !important;
             padding-bottom: 40px !important;
-            padding-left: 20px !important;
-            padding-right: 20px !important;
-        }}
-        @media (min-width: 768px) and (max-width: 1023px) {{
-            .block-container {{
-                max-width: 100% !important;
-                padding-left: 24px !important;
-                padding-right: 24px !important;
-            }}
-            [data-testid="stHorizontalBlock"] {{
-                gap: 16px !important;
-            }}
-            [data-testid="stColumn"] {{
-                min-width: 0 !important;
-            }}
+            padding-left: 16px !important;
+            padding-right: 16px !important;
         }}
     }}
     @media (max-width: 767px) {{
@@ -4904,6 +4908,307 @@ def apply_theme():
         .stApp:has(.biova-quiz-result-page-marker) .quiz-result-avatar {{ width:34px !important; height:34px !important; }}
         .stApp:has(.biova-quiz-result-page-marker) .st-key-btn_quiz_result_done {{ width:88% !important; }}
     }}
+    /* ===== BIOVA PHONE EXPERIENCE ON TABLET / DESKTOP ===== */
+    /* Keep the mobile composition centered on larger screens. The real phone
+       remains edge-to-edge on narrow screens; only larger viewports get a frame. */
+    @media screen and (min-width: 600px) {{
+        html, body, .stApp, [data-testid="stAppViewContainer"] {{
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            background:
+                radial-gradient(ellipse at 50% 12%, rgba(187,221,156,.32), transparent 42%),
+                #DDE3D9 !important;
+        }}
+        [data-testid="stMain"] {{
+            display:flex !important;
+            justify-content:center !important;
+            width:100% !important;
+            min-width:0 !important;
+            background:transparent !important;
+        }}
+        .block-container,
+        [data-testid="stMainBlockContainer"] {{
+            box-sizing:border-box !important;
+            width:360px !important;
+            min-width:360px !important;
+            max-width:360px !important;
+            margin:22px auto !important;
+            padding:34px 12px 26px !important;
+            border:8px solid #202923 !important;
+            border-radius:44px !important;
+            background:#E1E2DD !important;
+            box-shadow:0 24px 70px rgba(23,43,31,.24),
+                       0 4px 12px rgba(23,43,31,.12),
+                       inset 0 0 0 1px rgba(255,255,255,.7) !important;
+            position:relative !important;
+            overflow:visible !important;
+        }}
+        .block-container::before,
+        [data-testid="stMainBlockContainer"]::before {{
+            content:"" !important;
+            position:absolute !important;
+            z-index:20 !important;
+            top:10px !important;
+            left:50% !important;
+            transform:translateX(-50%) !important;
+            width:76px !important;
+            height:7px !important;
+            border-radius:999px !important;
+            background:#202923 !important;
+            box-shadow:0 1px 1px rgba(255,255,255,.18) !important;
+            pointer-events:none !important;
+        }}
+        /* Prevent Streamlit's default wide columns from escaping the phone. */
+        .block-container [data-testid="stHorizontalBlock"] {{
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            gap:10px !important;
+            box-sizing:border-box !important;
+        }}
+        .block-container [data-testid="stColumn"] {{
+            flex:1 1 0% !important;
+            width:0 !important;
+            min-width:0 !important;
+            max-width:100% !important;
+            box-sizing:border-box !important;
+        }}
+        .block-container [data-testid="stElementContainer"],
+        .block-container [data-testid="stImage"],
+        .block-container iframe,
+        .block-container img,
+        .block-container video {{
+            min-width:0 !important;
+            max-width:100% !important;
+            box-sizing:border-box !important;
+        }}
+        .block-container {{
+            overflow-x:hidden !important;
+        }}
+    }}
+
+    /* On an actual phone, remove the decorative device frame and use the full viewport. */
+    @media screen and (max-width:599px) {{
+        html, body, .stApp, [data-testid="stAppViewContainer"] {{
+            width:100% !important;
+            max-width:100% !important;
+            overflow-x:clip !important;
+        }}
+        .block-container,
+        [data-testid="stMainBlockContainer"] {{
+            width:100% !important;
+            min-width:0 !important;
+            max-width:430px !important;
+            margin:0 auto !important;
+            border:0 !important;
+            border-radius:0 !important;
+            box-shadow:none !important;
+            padding-top:20px !important;
+            background:#E1E2DD !important;
+        }}
+        .block-container::before,
+        [data-testid="stMainBlockContainer"]::before {{
+            display:none !important;
+            content:none !important;
+        }}
+    }}
+
+    /* ===== COMPACT HEADER STAR COUNTER ===== */
+    @media screen and (min-width: 600px) {{
+        .biova-header-row {{
+            width:100% !important;
+            min-width:0 !important;
+            gap:8px !important;
+        }}
+        .biova-header-stars {{
+            flex:0 0 auto !important;
+            gap:5px !important;
+            white-space:nowrap !important;
+        }}
+        .biova-header-star-icon {{
+            width:29px !important;
+            height:29px !important;
+            object-fit:contain !important;
+        }}
+        .biova-header-stars span {{
+            font-size:23px !important;
+            line-height:1 !important;
+        }}
+    }}
+
+    /* ===== BIOVA HEADER STAR SIZE FIX ===== */
+    @media screen and (min-width: 600px) {{
+        .st-key-biova-header .biova-header-row .biova-header-stars {{
+            display: flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            padding: 0 !important;
+            margin-left: auto !important;
+            margin-right: 0 !important;
+            height: auto !important;
+        }}
+
+        .st-key-biova-header .biova-header-stars img.biova-header-star-icon {{
+            display: block !important;
+            width: 25px !important;
+            height: 25px !important;
+            min-width: 25px !important;
+            max-width: 25px !important;
+            object-fit: contain !important;
+        }}
+
+        .st-key-biova-header .biova-header-stars span {{
+            font-size: 20px !important;
+            font-weight: 700 !important;
+            line-height: 1 !important;
+        }}
+    }}
+    /* ===== FINAL PHONE-CONTENT OVERRIDES ===== */
+    /* The desktop browser can be wide while the app itself is only 360px.
+       Use the phone container width, not the browser viewport, for layout. */
+    @media screen and (min-width: 600px) {{
+        .block-container,
+        [data-testid="stMainBlockContainer"] {{
+            container-type: inline-size !important;
+            container-name: biova-phone !important;
+        }}
+    }}
+
+    @container biova-phone (max-width: 420px) {{
+        .biova-home-heading,
+        .biova-home-heading h2,
+        .biova-home-heading p {{
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            white-space:normal !important;
+            overflow-wrap:break-word !important;
+            word-break:normal !important;
+            box-sizing:border-box !important;
+        }}
+        .biova-home-heading h2 {{
+            font-size:clamp(20px, 6cqw, 25px) !important;
+            line-height:1.2 !important;
+        }}
+        .biova-home-heading p {{
+            font-size:clamp(14px, 4cqw, 16px) !important;
+            line-height:1.45 !important;
+        }}
+        .stVerticalBlock.st-key-biova-home-categories[data-testid="stVerticalBlock"] {{
+            display:flex !important;
+            flex-direction:column !important;
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            margin:0 0 16px !important;
+            padding:0 !important;
+            transform:none !important;
+            left:auto !important;
+            gap:12px !important;
+            overflow:visible !important;
+        }}
+        .st-key-biova-home-categories [data-testid="stHorizontalBlock"] {{
+            display:flex !important;
+            flex-direction:column !important;
+            flex-wrap:nowrap !important;
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            gap:12px !important;
+        }}
+        .st-key-biova-home-categories [data-testid="stColumn"] {{
+            flex:1 1 auto !important;
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+        }}
+        .stVerticalBlock.st-key-home-card-hewan[data-testid="stVerticalBlock"],
+        .stVerticalBlock.st-key-home-card-tumbuhan[data-testid="stVerticalBlock"] {{
+            display:flex !important;
+            flex-direction:column !important;
+            align-items:center !important;
+            justify-content:center !important;
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            height:auto !important;
+            min-height:250px !important;
+            box-sizing:border-box !important;
+            padding:16px 14px !important;
+            overflow:hidden !important;
+        }}
+        .biova-home-card__head,
+        .biova-home-card__title,
+        .biova-home-category-copy {{
+            display:flex !important;
+            flex-direction:column !important;
+            align-items:center !important;
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            box-sizing:border-box !important;
+        }}
+        .biova-home-category-art {{
+            display:block !important;
+            width:64px !important;
+            height:64px !important;
+            max-width:100% !important;
+            object-fit:contain !important;
+            flex:0 0 auto !important;
+        }}
+        .biova-home-category-copy h3,
+        .biova-home-card__title h3 {{
+            max-width:100% !important;
+            white-space:normal !important;
+            overflow-wrap:break-word !important;
+            text-align:center !important;
+        }}
+        .biova-home-category-copy p,
+        .biova-home-card__title p {{
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            white-space:normal !important;
+            overflow-wrap:break-word !important;
+            word-break:normal !important;
+            text-align:center !important;
+            line-height:1.4 !important;
+        }}
+        .st-key-home_explore_hewan,
+        .st-key-home_explore_tumbuhan,
+        .st-key-home_explore_hewan [data-testid="stButton"],
+        .st-key-home_explore_tumbuhan [data-testid="stButton"] {{
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+        }}
+        .st-key-home_explore_hewan button,
+        .st-key-home_explore_tumbuhan button {{
+            width:auto !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            white-space:normal !important;
+        }}
+        .stVerticalBlock.st-key-biova-panorama-banner[data-testid="stVerticalBlock"],
+        .st-key-biova-panorama-banner {{
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            margin-left:0 !important;
+            margin-right:0 !important;
+            transform:none !important;
+            left:auto !important;
+            box-sizing:border-box !important;
+            overflow:hidden !important;
+        }}
+        .st-key-biova-panorama-banner [data-testid="stHorizontalBlock"] {{
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+        }}
+    }}
+
     </style>
     """
     st.html(css)

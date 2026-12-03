@@ -117,7 +117,7 @@ def render_scan():
                 )
             else:
                 st.button(
-                    "Pilih dari Galeri",
+                    "Unggah Gambar",
                     key="btn_scan_gallery",
                     icon=":material/add_photo_alternate:",
                     use_container_width=True,
@@ -138,7 +138,7 @@ def render_scan():
         with st.container(key="biova-scan-camera-control"):
             if preview_valid:
                 clear_clicked = st.button(
-                    "Hapus Foto",
+                    "Ganti Foto",
                     key="btn_clear_scan",
                     icon=":material/add_a_photo:",
                     use_container_width=True,
