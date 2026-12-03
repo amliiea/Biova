@@ -11,21 +11,59 @@ from components.icons import render_icon
 from components.navigation import navigate_to, render_back_icon_button
 from components.theme import apply_theme
 from services.leaderboard_service import get_leaderboard
+from services.profile_service import get_profile_photo_path
+
+
+def _get_profile_photo_mtime(user_id: int) -> int:
+    """Return the photo mtime as an int for cache-busting."""
+
+    try:
+        photo = get_profile_photo_path(int(user_id))
+        if photo and photo.exists():
+            return int(photo.stat().st_mtime)
+    except Exception:
+        pass
+
+    return 0
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def _get_profile_photo_base64(user_id: int, photo_mtime: int):
+    """Return cached base64 profile photo bytes.
+
+    `photo_mtime` is only used to invalidate the cache when the user updates
+    their profile photo.
+    """
+
+    try:
+        photo = get_profile_photo_path(int(user_id))
+        if photo and photo.exists():
+            return base64.b64encode(photo.read_bytes()).decode("ascii")
+    except Exception:
+        return None
+
+    return None
 
 
 def _result_avatar(row):
     """Render the leaderboard user's saved avatar or a compact initials fallback."""
     username = str(row.get("username") or "?")
-    photo_path = row.get("profile_photo_path")
-    if photo_path:
-        try:
-            image = base64.b64encode(Path(photo_path).read_bytes()).decode("ascii")
-            return (
-                f'<span class="quiz-result-avatar"><img src="data:image/png;base64,{image}" '
-                f'alt="Foto profil {html.escape(username, quote=True)}"></span>'
+
+    try:
+        user_id = row.get("user_id")
+        if user_id is not None:
+            image = _get_profile_photo_base64(
+                int(user_id),
+                _get_profile_photo_mtime(int(user_id)),
             )
-        except (OSError, TypeError, ValueError):
-            pass
+            if image:
+                return (
+                    f'<span class="quiz-result-avatar"><img src="data:image/png;base64,{image}" '
+                    f'alt="Foto profil {html.escape(username, quote=True)}"></span>'
+                )
+    except Exception:
+        pass
+
     initials = "".join(part[0] for part in username.split()[:2]).upper() or "?"
     return f'<span class="quiz-result-avatar quiz-result-avatar--initials">{html.escape(initials)}</span>'
 
