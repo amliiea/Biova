@@ -9,7 +9,10 @@ from components.navigation import navigate_to, render_bottom_nav, render_home_na
 from components.i18n import t
 from components.icons import render_icon
 
-from services.game_service import get_user_stats
+from services.game_service import (
+    get_user_stats,
+    sync_nesamate_completion,
+)
 from services.leaderboard_service import get_leaderboard
 from services.profile_service import (
     get_profile_photo_path,
@@ -157,6 +160,10 @@ def render_profile():
     )
 
     stats = get_user_stats(user_id)
+
+    # Coba sinkronisasi ulang ketika profil dibuka.
+    if st.session_state.get("nesa_user") and stats["stars"] >= 10:
+        sync_nesamate_completion(user_id, stats["stars"])
 
     render_home_nav(current_active="profile")
 
