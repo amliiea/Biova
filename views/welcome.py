@@ -1,12 +1,47 @@
 """BIOVA welcome and nature explorer landing screen."""
 
+import base64
+import io
+from pathlib import Path
+
 import streamlit as st
 import streamlit.components.v1 as components
-from components.navigation import navigate_to
+
 from components.i18n import t
+from components.navigation import navigate_to
 from components.theme import apply_theme
-from pathlib import Path
-import base64
+
+try:
+    from PIL import Image
+except Exception:  # pragma: no cover
+    Image = None
+
+
+@st.cache_data(show_spinner=False)
+def _load_transparent_png_base64(path_str: str, threshold: int = 245) -> str:
+    """Load an image and chroma-key near-white pixels to transparency."""
+    path = Path(path_str)
+    if not path.is_file():
+        return ""
+
+    raw = path.read_bytes()
+    if Image is None:
+        return base64.b64encode(raw).decode("ascii")
+
+    try:
+        img = Image.open(io.BytesIO(raw)).convert("RGBA")
+        pixels = list(img.getdata())
+        img.putdata(
+            [
+                (r, g, b, 0) if (r >= threshold and g >= threshold and b >= threshold) else (r, g, b, a)
+                for (r, g, b, a) in pixels
+            ]
+        )
+        out = io.BytesIO()
+        img.save(out, format="PNG")
+        return base64.b64encode(out.getvalue()).decode("ascii")
+    except Exception:
+        return base64.b64encode(raw).decode("ascii")
 
 
 def render_welcome():
@@ -63,11 +98,7 @@ def render_welcome():
             / art_name
         )
 
-        art_data = (
-            base64.b64encode(art_path.read_bytes()).decode("ascii")
-            if art_path.is_file()
-            else ""
-        )
+        art_data = _load_transparent_png_base64(str(art_path))
 
         # Pilih teks berdasarkan tahap onboarding.
         if step == 1:
@@ -335,88 +366,12 @@ def render_welcome():
 
                     <div class="biova-onboarding-art">
                       <div class="wrap">
-                        <canvas
-                            id="biova_onboarding_canvas"
-                            style="display:none">
-                        </canvas>
-
                         <img
-                            id="biova_onboarding_img"
+                            src="data:image/png;base64,{art_data}"
                             alt="BIOVA onboarding"
                         />
                       </div>
                     </div>
-
-                    <script>
-                      (function() {{
-
-                        const src = "data:image/png;base64,{art_data}";
-                        const img = new Image();
-
-                        img.onload = function() {{
-
-                          const canvas = document.getElementById(
-                            'biova_onboarding_canvas'
-                          );
-
-                          const out = document.getElementById(
-                            'biova_onboarding_img'
-                          );
-
-                          const ctx = canvas.getContext('2d');
-
-                          canvas.width = img.naturalWidth;
-                          canvas.height = img.naturalHeight;
-
-                          ctx.clearRect(
-                            0,
-                            0,
-                            canvas.width,
-                            canvas.height
-                          );
-
-                          ctx.drawImage(img, 0, 0);
-
-                          const imageData = ctx.getImageData(
-                            0,
-                            0,
-                            canvas.width,
-                            canvas.height
-                          );
-
-                          const data = imageData.data;
-
-                          // Chroma-key: make near-white pixels transparent.
-                          const threshold = 245;
-
-                          for (
-                            let i = 0;
-                            i < data.length;
-                            i += 4
-                          ) {{
-
-                            const r = data[i];
-                            const g = data[i + 1];
-                            const b = data[i + 2];
-
-                            if (
-                              r >= threshold &&
-                              g >= threshold &&
-                              b >= threshold
-                            ) {{
-                              data[i + 3] = 0;
-                            }}
-                          }}
-
-                          ctx.putImageData(imageData, 0, 0);
-
-                          out.src = canvas.toDataURL('image/png');
-                        }};
-
-                        img.src = src;
-
-                      }})();
-                    </script>
                     """,
                     height=392 if step == 1 else 296,
                 )

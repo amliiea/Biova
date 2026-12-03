@@ -54,6 +54,26 @@ from views.profile import render_profile
 from views.panorama import render_panorama
 
 
+def _preload_app_shell() -> None:
+    """Inject minimal CSS early to avoid white flash during reruns."""
+    st.markdown(
+        """
+        <style>
+          html, body, .stApp, [data-testid="stAppViewContainer"] {
+            background: #E6E3D7 !important;
+          }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+@st.cache_resource
+def _init_db_cached() -> bool:
+    init_db()
+    return True
+
+
 def _read_query_page() -> str | None:
     try:
         value = st.query_params.get("page")
@@ -143,10 +163,12 @@ def handle_nesamate_login():
 
 def main():
     """Main routing and state management loop."""
+    _preload_app_shell()
+
     # Ensure database is initialized
     # Performance monitoring: initialization
     perf_start = time.perf_counter()
-    init_db()
+    _init_db_cached()
     log_performance("init_db", perf_start)
 
     perf_start = time.perf_counter()
