@@ -18,18 +18,24 @@ except Exception:  # pragma: no cover
 
 
 @st.cache_data(show_spinner=False)
-def _load_transparent_png_base64(path_str: str, threshold: int = 245) -> str:
-    """Load an image and chroma-key near-white pixels to transparency."""
+def _load_transparent_png_base64(path_str: str, threshold: int = 245, max_size: int = 720) -> str:
+    """Load an image, chroma-key near-white pixels to transparency, and return a data URI.
+
+    The image is downscaled (it is shown at most 420px wide) and encoded as WebP,
+    so the first page sends ~100 KB instead of ~3.5 MB of base64.
+    """
     path = Path(path_str)
     if not path.is_file():
         return ""
 
     raw = path.read_bytes()
+    raw_uri = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
     if Image is None:
-        return base64.b64encode(raw).decode("ascii")
+        return raw_uri
 
     try:
         img = Image.open(io.BytesIO(raw)).convert("RGBA")
+        img.thumbnail((max_size, max_size), Image.LANCZOS)
         pixels = list(img.getdata())
         img.putdata(
             [
@@ -38,10 +44,10 @@ def _load_transparent_png_base64(path_str: str, threshold: int = 245) -> str:
             ]
         )
         out = io.BytesIO()
-        img.save(out, format="PNG")
-        return base64.b64encode(out.getvalue()).decode("ascii")
+        img.save(out, format="WEBP", quality=85, method=4)
+        return "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode("ascii")
     except Exception:
-        return base64.b64encode(raw).decode("ascii")
+        return raw_uri
 
 
 def render_welcome():
@@ -367,7 +373,7 @@ def render_welcome():
                     <div class="biova-onboarding-art">
                       <div class="wrap">
                         <img
-                            src="data:image/png;base64,{art_data}"
+                            src="{art_data}"
                             alt="BIOVA onboarding"
                         />
                       </div>

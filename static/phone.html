@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIOVA – Belajar dari Alam</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #E6E3D7;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  /* Bingkai selebar HP di tengah layar desktop/iPad */
+  #biova-phone {
+    width: min(430px, 100vw);
+    height: min(932px, 100dvh);
+    border: 0;
+    background: #E5E6E1;
+    display: block;
+  }
+  @media (min-height: 760px) and (min-width: 600px) {
+    #biova-phone {
+      height: min(932px, calc(100dvh - 48px));
+      border-radius: 32px;
+      box-shadow: 0 0 0 1.5px #C8D7C6, 0 24px 60px rgba(32, 62, 48, 0.18);
+    }
+  }
+</style>
+</head>
+<body>
+<iframe id="biova-phone" title="BIOVA" allow="camera; microphone; clipboard-write; fullscreen"></iframe>
+<script>
+(function () {
+  var frame = document.getElementById("biova-phone");
+  // Teruskan query string (?page=..., token NesaMate ?t=...) ke aplikasi.
+  var params = new URLSearchParams(window.location.search);
+  params.set("biova_framed", "1");
+  // Aplikasi ada dua folder di atas /app/static/phone.html (bekerja juga di Streamlit Cloud).
+  var appRoot = new URL("../../", window.location.href);
+  frame.src = appRoot.pathname + "?" + params.toString() + window.location.hash;
+
+  // Login/logout Google tidak boleh berjalan di dalam iframe: Streamlit
+  // mengirim pesan REDIRECT_TO_URL ke halaman induk, jadi buka di tab utama.
+  window.addEventListener("message", function (event) {
+    if (event.origin !== window.location.origin) return;
+    var data = event.data || {};
+    if (data.type === "REDIRECT_TO_URL" && typeof data.url === "string") {
+      if (window.parent !== window) {
+        // Halaman ini sendiri ada di dalam host lain (mis. Streamlit Cloud): teruskan.
+        window.parent.postMessage(data, window.location.origin);
+      } else {
+        window.location.href = data.url;
+      }
+    }
+  });
+
+  // Cadangan: jika aplikasi menavigasi iframe ke rute /auth/, pindahkan ke tab utama.
+  frame.addEventListener("load", function () {
+    try {
+      var nav = frame.contentWindow.navigation;
+      if (nav && !nav.__biovaHooked) {
+        nav.__biovaHooked = true;
+        nav.addEventListener("navigate", function (e) {
+          var url = new URL(e.destination.url);
+          if (url.origin === window.location.origin && url.pathname.indexOf("/auth/") !== -1) {
+            e.preventDefault();
+            window.location.href = url.href;
+          }
+        });
+      }
+    } catch (err) { /* lintas origin: abaikan */ }
+  });
+})();
+</script>
+</body>
+</html>

@@ -19,6 +19,39 @@ from services.config import COLOR_SECONDARY, COLOR_CARD, COLOR_BORDER
 from components.sfx import play_sfx
 
 
+_PREVIEW_MAX_PX = 1200  # preview box is at most ~584px tall; 2x for sharp retina screens
+
+
+def _to_display_jpeg(img) -> bytes:
+    from PIL import Image
+
+    display = img.copy()
+    display.thumbnail((_PREVIEW_MAX_PX, _PREVIEW_MAX_PX), Image.LANCZOS)
+    if display.mode != "RGB":
+        background = Image.new("RGB", display.size, (249, 247, 235))
+        rgba = display.convert("RGBA")
+        background.paste(rgba, mask=rgba.split()[-1])
+        display = background
+    buf = io.BytesIO()
+    display.save(buf, format="JPEG", quality=86, optimize=True)
+    return buf.getvalue()
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def _placeholder_preview(path_str: str, mtime_ns: int) -> bytes:
+    """Example photo (contoh.png is 20 MB) downscaled once for display."""
+    from PIL import Image
+
+    with Image.open(path_str) as img:
+        return _to_display_jpeg(img)
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def _uploaded_preview(image_hash: str, _image) -> bytes:
+    """Display-size copy of the uploaded photo; the original is kept for identification."""
+    return _to_display_jpeg(_image)
+
+
 def render_scan():
     """Renders the image upload/camera scanning interface."""
     apply_theme()
@@ -97,9 +130,15 @@ def render_scan():
         )
         with st.container(key="biova-scan-preview"):
             if preview_image is not None:
-                st.image(preview_image, use_container_width=True)
+                st.image(
+                    _uploaded_preview(preview_hash, preview_image),
+                    use_container_width=True,
+                )
             elif preview_path.is_file():
-                st.image(str(preview_path), use_container_width=True)
+                st.image(
+                    _placeholder_preview(str(preview_path), preview_path.stat().st_mtime_ns),
+                    use_container_width=True,
+                )
             else:
                 st.markdown(
                     f'<div class="biova-scan-preview-placeholder" role="img" '

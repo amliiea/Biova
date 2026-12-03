@@ -12,6 +12,7 @@ from components.navigation import navigate_to, render_back_icon_button
 from components.theme import apply_theme
 from services.leaderboard_service import get_leaderboard
 from services.profile_service import get_profile_photo_path
+from views.leaderboard import _prefetch_avatars
 
 
 def _get_profile_photo_mtime(user_id: int) -> int:
@@ -45,17 +46,15 @@ def _get_profile_photo_base64(user_id: int, photo_mtime: int):
     return None
 
 
-def _result_avatar(row):
+def _result_avatar(row, avatars=None):
     """Render the leaderboard user's saved avatar or a compact initials fallback."""
     username = str(row.get("username") or "?")
 
     try:
         user_id = row.get("user_id")
         if user_id is not None:
-            image = _get_profile_photo_base64(
-                int(user_id),
-                _get_profile_photo_mtime(int(user_id)),
-            )
+            # Foto sudah diambil paralel & diperkecil (lihat _prefetch_avatars).
+            image = (avatars or {}).get(int(user_id))
             if image:
                 return (
                     f'<span class="quiz-result-avatar"><img src="data:image/png;base64,{image}" '
@@ -177,10 +176,15 @@ def render_quiz_result():
     if leaderboard_error:
         st.caption("Papan peringkat sementara tidak dapat dimuat.")
 
+    try:
+        avatars = _prefetch_avatars(shown_leaders, user_id)
+    except Exception:
+        avatars = {}
+
     rows_html = "".join(
         f'<div class="quiz-result-leader-row{" is-me" if int(row["user_id"]) == user_id else ""}">'
         f'<span class="quiz-result-rank-number">{int(row["rank"])}</span>'
-        f'{_result_avatar(row)}'
+        f'{_result_avatar(row, avatars)}'
         f'<strong>{html.escape(str(row["username"]))}</strong>'
         f'<span class="quiz-result-leader-stars">{render_icon("bintang", 22, "biova-icon--reward", "Bintang")} {int(row["stars"])}</span>'
         "</div>"

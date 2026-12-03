@@ -15,7 +15,9 @@ from services.game_service import (
     sync_nesamate_completion,
 )
 from services.leaderboard_service import get_leaderboard
+from views.leaderboard import _prefetch_avatars
 from services.profile_service import (
+    get_profile_photo_base64,
     get_profile_photo_path,
     remove_profile_photo,
     validate_and_save_profile_photo,
@@ -32,6 +34,16 @@ STAR_ICON_PATH = Path(__file__).resolve().parent.parent / "icon" / "icon_bintang
 
 @st.cache_data(show_spinner=False)
 def get_star_icon():
+    # Ikon ditampilkan 30px; pakai versi kecil (~3 KB) dari components.icons,
+    # bukan file asli 56 KB.
+    try:
+        from components.icons import _filename, _read_icon_data
+
+        data = _read_icon_data(_filename("bintang"), False, 120)
+        if data:
+            return data
+    except Exception:
+        pass
     try:
         if STAR_ICON_PATH.is_file():
             return base64.b64encode(
@@ -48,14 +60,10 @@ def get_star_icon():
 # =========================================================
 
 def get_avatar_html(user_id: int, username: str) -> str:
-    photo = get_profile_photo_path(user_id)
+    photo_data = get_profile_photo_base64(user_id)
 
-    if photo:
+    if photo_data:
         try:
-            photo_data = base64.b64encode(
-                photo.read_bytes()
-            ).decode("ascii")
-
             return (
                 '<div class="biova-profile-avatar">'
                 f'<img src="data:image/png;base64,{photo_data}" '
@@ -94,6 +102,14 @@ def render_profile_leaderboard():
 
     rows = []
 
+    # Semua foto diambil paralel & diperkecil (sama seperti halaman Peringkat),
+    # bukan satu per satu dalam ukuran penuh.
+    current_user = st.session_state.get("authenticated_user") or {}
+    try:
+        avatars = _prefetch_avatars(leaders, int(current_user.get("id") or 0))
+    except Exception:
+        avatars = {}
+
     for row in leaders:
         username = str(row.get("username") or "?")
         user_id = int(row.get("user_id"))
@@ -101,21 +117,14 @@ def render_profile_leaderboard():
         stars = int(row.get("stars") or 0)
 
         avatar = ""
-        photo = get_profile_photo_path(user_id)
+        photo_data = avatars.get(user_id)
 
-        if photo:
-            try:
-                photo_data = base64.b64encode(
-                    photo.read_bytes()
-                ).decode("ascii")
-
-                avatar = (
-                    '<img '
-                    f'src="data:image/png;base64,{photo_data}" '
-                    f'alt="{html.escape(username, quote=True)}">'
-                )
-            except (OSError, AttributeError):
-                pass
+        if photo_data:
+            avatar = (
+                '<img '
+                f'src="data:image/png;base64,{photo_data}" '
+                f'alt="{html.escape(username, quote=True)}">'
+            )
 
         if not avatar:
             initials = (
@@ -149,6 +158,105 @@ def render_profile_leaderboard():
 # =========================================================
 # PROFILE PAGE
 # =========================================================
+
+_PHOTO_EDITOR_CSS = """
+<style>
+.st-key-biova-profile-photo-editor {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+/* Uploader tampil sebagai tombol "Pilih Foto Baru" */
+.st-key-biova-profile-photo-editor [data-testid="stFileUploader"] {
+    width: 100% !important;
+}
+.st-key-biova-profile-photo-editor [data-testid="stFileUploader"] section,
+.st-key-biova-profile-photo-editor [data-testid="stFileUploaderDropzone"] {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+/* Wrapper tombol di dalam dropzone ikut selebar kolom */
+.st-key-biova-profile-photo-editor [data-testid="stFileUploaderDropzone"] > div,
+.st-key-biova-profile-photo-editor [data-testid="stFileUploaderDropzone"] > span {
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+}
+.st-key-biova-profile-photo-editor [data-testid="stFileUploaderDropzoneInstructions"],
+.st-key-biova-profile-photo-editor [data-testid="stFileUploader"] small,
+.st-key-biova-profile-photo-editor [data-testid="stFileUploaderFile"] {
+    display: none !important;
+}
+.st-key-biova-profile-photo-editor [data-testid="stFileUploaderDropzone"] button {
+    width: 100% !important;
+    min-height: 44px !important;
+    border-radius: 12px !important;
+    background: #50654B !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 12px !important;
+}
+.st-key-biova-profile-photo-editor [data-testid="stFileUploaderDropzone"] button:hover {
+    background: #5E7658 !important;
+}
+.st-key-biova-profile-photo-editor [data-testid="stFileUploaderDropzone"] button * {
+    display: none !important;
+}
+.st-key-biova-profile-photo-editor [data-testid="stFileUploaderDropzone"] button::after {
+    content: "Pilih Foto Baru";
+    width: 100%;
+    text-align: center;
+    color: #F9F7EB;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Hapus Foto */
+.st-key-biova-profile-photo-actions div.stButton > button {
+    min-height: 44px !important;
+    border-radius: 12px !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #A13D2D !important;
+    border: 1.5px solid rgba(161, 61, 45, 0.35) !important;
+}
+.st-key-biova-profile-photo-actions div.stButton > button:hover {
+    border-color: #A13D2D !important;
+    background: rgba(161, 61, 45, 0.05) !important;
+}
+.st-key-biova-profile-photo-actions div.stButton > button p {
+    color: inherit !important;
+}
+/* Dua tombol tetap berdampingan di layar HP */
+.st-key-biova-profile-photo-actions [data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    align-items: center !important;
+}
+.st-key-biova-profile-photo-actions [data-testid="stColumn"] {
+    min-width: 0 !important;
+    width: auto !important;
+    flex: 1 1 0 !important;
+}
+</style>
+"""
+
 
 def render_profile():
 
@@ -209,55 +317,55 @@ def render_profile():
         # PHOTO EDITOR
         if st.session_state.get("profile_edit_photo", False):
 
+            st.html(_PHOTO_EDITOR_CSS)
+
             with st.container(key="biova-profile-photo-editor"):
 
-                current_photo = get_profile_photo_path(user_id)
+                has_photo = get_profile_photo_path(user_id) is not None
+                uploader_gen = st.session_state.get("profile_photo_uploader_gen", 0)
 
-                if current_photo:
-                    try:
-                        st.image(str(current_photo), width=180)
-                    except Exception:
-                        pass
+                with st.container(key="biova-profile-photo-actions"):
+                    columns = st.columns(2 if has_photo else 1, gap="small")
 
-                uploaded = st.file_uploader(
-                    "Upload foto profil",
-                    type=["png", "jpg", "jpeg", "webp"],
-                    key="profile_photo_uploader",
-                    label_visibility="collapsed",
-                )
+                    with columns[0]:
+                        uploaded = st.file_uploader(
+                            "Pilih foto profil",
+                            type=["png", "jpg", "jpeg", "webp"],
+                            key=f"profile_photo_uploader_{uploader_gen}",
+                            label_visibility="collapsed",
+                        )
 
-                save_col, delete_col = st.columns(2)
+                    if has_photo:
+                        with columns[1]:
+                            if st.button(
+                                "Hapus Foto",
+                                key="profile_photo_remove",
+                                use_container_width=True,
+                            ):
+                                ok, message = remove_profile_photo(user_id)
 
-                with save_col:
-                    if uploaded and st.button(
-                        "Simpan Foto",
-                        key="profile_photo_save",
-                        use_container_width=True,
-                    ):
+                                if ok:
+                                    st.session_state["profile_edit_photo"] = False
+                                    st.toast(message)
+                                    st.rerun()
+                                else:
+                                    st.error(message)
+
+                # Foto langsung disimpan begitu dipilih (tanpa pratinjau/tombol simpan).
+                if uploaded:
+                    with st.spinner("Menyimpan foto..."):
                         ok, message, _ = validate_and_save_profile_photo(
                             user_id, uploaded
                         )
+                    # Kosongkan uploader agar file yang sama tidak tersimpan berulang.
+                    st.session_state["profile_photo_uploader_gen"] = uploader_gen + 1
 
-                        if ok:
-                            st.session_state["profile_edit_photo"] = False
-                            st.success(message)
-                            st.rerun()
-                        else:
-                            st.error(message)
-
-                with delete_col:
-                    if st.button(
-                        "Hapus Foto",
-                        key="profile_photo_remove",
-                        use_container_width=True,
-                    ):
-                        ok, message = remove_profile_photo(user_id)
-
-                        if ok:
-                            st.success(message)
-                            st.rerun()
-                        else:
-                            st.error(message)
+                    if ok:
+                        st.session_state["profile_edit_photo"] = False
+                        st.toast(message)
+                        st.rerun()
+                    else:
+                        st.error(message)
 
         # =================================================
         # TOTAL STARS
@@ -316,6 +424,8 @@ def render_profile():
                 st.session_state["authenticated_user"] = None
                 st.session_state["is_authenticated"] = False
                 st.session_state["user_stars"] = 0
+                # Tampilkan lagi pop-up misi saat login berikutnya.
+                st.session_state.pop("nesa_mission_popup_shown", None)
 
                 navigate_to("welcome")
                 st.rerun()

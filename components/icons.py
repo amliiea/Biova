@@ -107,16 +107,33 @@ def get_icon_path(name: str):
     return _resolve_icon(_filename(name))
 
 
+_ICON_MAX_SIZE = 384
+
+
 @lru_cache(maxsize=64)
-def _read_icon_data(filename: str, remove_bg: bool = False):
+def _read_icon_data(filename: str, remove_bg: bool = False, max_size: int = _ICON_MAX_SIZE):
     path = get_icon_path(filename)
     if path is None:
         return None
 
     data = path.read_bytes()
-    if remove_bg:
+
+    # Icons are displayed at most ~170px wide, but some source files are huge
+    # (e.g. tumbuhan.png is 12 MB). Downscale before embedding as base64 so the
+    # page payload stays small and background removal stays fast.
+    img = None
+    try:
+        img = Image.open(io.BytesIO(data)).convert("RGBA")
+        if max(img.size) > max_size:
+            img.thumbnail((max_size, max_size), Image.LANCZOS)
+            buf = io.BytesIO()
+            img.save(buf, format="PNG", optimize=True)
+            data = buf.getvalue()
+    except Exception:
+        img = None
+
+    if remove_bg and img is not None:
         try:
-            img = Image.open(io.BytesIO(data)).convert("RGBA")
             arr = np.array(img)
 
             rgb = arr[..., :3].astype(np.int32)
@@ -186,7 +203,27 @@ def _read_icon_data(filename: str, remove_bg: bool = False):
             # If processing fails, fall back to the original bytes.
             pass
 
-    return base64.b64encode(data).decode("ascii")
+    return base64.b64encode(_compact_png(data)).decode("ascii")
+
+
+def _compact_png(data: bytes) -> bytes:
+    """Shrink large PNGs with a 256-colour palette (visually identical for
+    these illustrations, ~5-9x smaller), so every page sends far less data."""
+    if len(data) < 4 * 1024:
+        return data
+    try:
+        img = Image.open(io.BytesIO(data))
+        img = img.convert("RGBA").quantize(
+            colors=256,
+            method=Image.Quantize.FASTOCTREE,
+            dither=Image.Dither.NONE,
+        )
+        buf = io.BytesIO()
+        img.save(buf, format="PNG", optimize=True)
+        smaller = buf.getvalue()
+        return smaller if len(smaller) < len(data) else data
+    except Exception:
+        return data
 
 
 def get_icon_base64(name: str, *, remove_bg: bool = False):
@@ -224,7 +261,10 @@ def render_icon(
                 f'aria-label="{safe_alt}" style="width:{size}px;height:{size}px">'
                 f"{html.escape((alt or name)[:1])}</span>"
             )
-        data = get_icon_base64(name, remove_bg=remove_bg)
+        # Small UI icons (e.g. stars in every leaderboard row) only need a
+        # small bitmap; big illustrations keep the default resolution.
+        target = max(96, size * 4) if size <= 48 else _ICON_MAX_SIZE
+        data = _read_icon_data(_filename(name), remove_bg, target)
         if data is None:
             return (
                 f'<span class="biova-icon-fallback {safe_classes}" role="img" '

@@ -33,6 +33,43 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+import streamlit.components.v1 as _components
+
+
+def _redirect_wide_screens_to_phone_frame() -> None:
+    """Di desktop/iPad, buka aplikasi di dalam bingkai selebar HP (static/phone.html).
+
+    Tidak mengubah tampilan apa pun: di HP (lebar <= 500px) dan di dalam bingkai,
+    skrip ini tidak melakukan apa-apa. Elemennya disembunyikan agar tidak memakan ruang.
+    """
+    st.html(
+        "<style>.st-key-biova-phone-frame-redirect,"
+        ".element-container:has(> .st-key-biova-phone-frame-redirect)"
+        "{display:none !important;}</style>"
+    )
+    with st.container(key="biova-phone-frame-redirect"):
+        _components.html(
+            """
+            <script>
+            (function () {
+              try {
+                var app = window.parent;  // jendela aplikasi Streamlit
+                var frame = app.frameElement;
+                if (frame && frame.id === "biova-phone") return;  // sudah di dalam bingkai HP
+                if (app.innerWidth <= 500) return;                // HP: biarkan seperti biasa
+                var base = app.location.pathname.replace(/[^/]*$/, "");
+                var target = base + "app/static/phone.html" + app.location.search + app.location.hash;
+                var s = app.document.createElement("script");
+                s.textContent = "window.location.replace(" + JSON.stringify(target) + ");";
+                app.document.head.appendChild(s);
+              } catch (e) { /* abaikan: tetap tampil seperti biasa */ }
+            })();
+            </script>
+            """,
+            height=0,
+        )
+
+
 from components.theme import apply_theme
 from components.i18n import init_language, set_language
 from services.db import init_db
@@ -163,7 +200,10 @@ def handle_nesamate_login():
 
 def main():
     """Main routing and state management loop."""
+    # New run: allow the theme stylesheet to be sent once again.
+    st.session_state["_biova_theme_applied"] = False
     _preload_app_shell()
+    _redirect_wide_screens_to_phone_frame()
 
     # Ensure database is initialized
     # Performance monitoring: initialization

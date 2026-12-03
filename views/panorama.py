@@ -13,6 +13,81 @@ from services.stitching_service import stitch_images, get_image_download_bytes
 from services.config import COLOR_PRIMARY, COLOR_SECONDARY, COLOR_CARD, COLOR_BORDER, COLOR_ERROR
 
 
+MAX_PANORAMA_PHOTOS = 3
+
+
+def _image_fingerprint(image) -> str:
+    """Cheap content-based cache key (object ids can be reused between results)."""
+    import hashlib
+
+    tiny = image.convert("RGB").resize((24, 24))
+    return f"{image.size}-{hashlib.md5(tiny.tobytes()).hexdigest()}"
+
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _display_jpeg(cache_key: str, _image, max_px: int) -> bytes:
+    """Display-size JPEG; the full-resolution photo is kept for stitching/download."""
+    import io
+
+    display = _image.copy()
+    display.thumbnail((max_px, max_px), Image.LANCZOS)
+    display = display.convert("RGB")
+    buf = io.BytesIO()
+    display.save(buf, format="JPEG", quality=86, optimize=True)
+    return buf.getvalue()
+
+
+def _uploader_key() -> str:
+    # A fresh key empties the uploader after its files were taken over, so
+    # deleted photos never come back from the uploader's leftover files.
+    return f"uploader_multi_panorama_{st.session_state.get('panorama_uploader_gen', 0)}"
+
+
+def _add_uploaded_files(uploaded_files) -> None:
+    """Validate and append new photos (no duplicates, max 3), then reset the uploader."""
+    images = list(st.session_state["panorama_images"])
+    hashes = list(st.session_state["panorama_hashes"])
+    warnings = []
+
+    for uf in uploaded_files:
+        is_valid, msg, img, img_hash = validate_and_process_upload(uf)
+        if not (is_valid and img):
+            warnings.append(f"{uf.name}: {msg}")
+            continue
+        if img_hash in hashes:
+            warnings.append(f"{uf.name}: foto ini sudah dipilih.")
+            continue
+        if len(images) >= MAX_PANORAMA_PHOTOS:
+            warnings.append(f"Maksimal {MAX_PANORAMA_PHOTOS} foto. Foto sisanya diabaikan.")
+            break
+        images.append(img)
+        hashes.append(img_hash)
+
+    st.session_state["panorama_images"] = images
+    st.session_state["panorama_hashes"] = hashes
+    st.session_state["panorama_upload_warnings"] = warnings
+    st.session_state["panorama_error"] = None
+    st.session_state["panorama_uploader_gen"] = st.session_state.get("panorama_uploader_gen", 0) + 1
+    st.rerun()
+
+
+def _render_tips() -> None:
+    st.markdown(
+        """
+        <div class="biova-panorama-tips">
+            <div class="biova-panorama-tips-title">Tips agar hasilnya rapi</div>
+            <ul>
+                <li>Berdiri di satu titik, lalu putar HP perlahan ke samping.</li>
+                <li>Setiap foto saling tumpang tindih sekitar sepertiga bagian.</li>
+                <li>Jaga HP tetap tegak dan pencahayaan sama.</li>
+                <li>Hindari objek yang bergerak di area sambungan.</li>
+            </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def render_panorama():
     """Renders the three-state OpenCV image stitching workflow."""
     apply_theme()
@@ -33,6 +108,10 @@ def render_panorama():
         st.session_state["panorama_processed_files"] = set()
     if "panorama_result_bytes" not in st.session_state:
         st.session_state["panorama_result_bytes"] = None
+    if "panorama_hashes" not in st.session_state:
+        st.session_state["panorama_hashes"] = [None] * len(st.session_state["panorama_images"])
+    if "panorama_uploader_gen" not in st.session_state:
+        st.session_state["panorama_uploader_gen"] = 0
 
     st.markdown(
         '<div class="biova-edukasi-page-marker" aria-hidden="true"></div>',
@@ -72,7 +151,7 @@ def render_panorama():
         }
         .st-key-biova-panorama-empty-card {
             border: 1.5px solid rgba(38, 59, 40, 0.55) !important;
-            border-radius: 46px !important;
+            border-radius: 28px !important;
             background: rgba(249, 247, 235, 0.55) !important;
             width: min(350px, 100%) !important;
             max-width: 350px !important;
@@ -126,10 +205,11 @@ def render_panorama():
             display: none !important;
         }
         .st-key-biova-panorama-empty-card [data-testid="stFileUploaderDropzone"] button {
-            width: min(210px, 100%) !important;
-            min-height: 48px !important;
-            border-radius: 12px !important;
-            background: #4A6648 !important;
+            width: min(190px, 100%) !important;
+            min-height: 44px !important;
+            border-radius: 10px !important;
+            background: #263C2B !important;
+            border: 0 !important;
             box-shadow: none !important;
             display: flex !important;
             align-items: center !important;
@@ -157,13 +237,13 @@ def render_panorama():
             display: block;
             flex: 0 0 18px;
             transform: translateY(0.5px);
-            -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M5 20q-.825 0-1.412-.587T3 18V8q0-.825.588-1.412T5 6h4l1-1h4l1 1h4q.825 0 1.413.588T21 8v10q0 .825-.587 1.413T19 20zm7-3l5-5h-3V9h-4v3H7z'/></svg>") no-repeat center / contain;
-            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M5 20q-.825 0-1.412-.587T3 18V8q0-.825.588-1.412T5 6h4l1-1h4l1 1h4q.825 0 1.413.588T21 8v10q0 .825-.587 1.413T19 20zm7-3l5-5h-3V9h-4v3H7z'/></svg>") no-repeat center / contain;
+            -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M11 21v-8H3v-2h8V3h2v8h8v2h-8v8z'/></svg>") no-repeat center / contain;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M11 21v-8H3v-2h8V3h2v8h8v2h-8v8z'/></svg>") no-repeat center / contain;
         }
         /* Label tombol */
         .st-key-biova-panorama-empty-card [data-testid="stFileUploaderDropzone"] button::after {
-            content: "Unggah Gambar";
-            font-size: 20px;
+            content: "Pilih Gambar";
+            font-size: 17px;
             font-weight: 600;
             color: #F9F7EB;
             letter-spacing: -0.2px;
@@ -173,35 +253,75 @@ def render_panorama():
 
         /* ===== Preview card (setelah user upload foto) ===== */
         .biova-panorama-step-title {
-            margin: 8px 2px 2px;
+            margin: 8px 2px 4px;
             color: #203E30;
-            font-size: 28px;
+            font-size: 22px;
             font-weight: 900;
             line-height: 1.08;
             text-align: left;
         }
         .biova-panorama-step-subtitle {
-            margin: 0 2px 18px;
+            margin: 0 2px 16px;
             color: #4A6648;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 500;
             line-height: 1.35;
             text-align: left;
         }
         .st-key-biova-panorama-preview-card {
             border: 1.5px solid rgba(32, 62, 48, 0.6) !important;
-            border-radius: 44px !important;
+            border-radius: 28px !important;
             background: rgba(249, 247, 235, 0.55) !important;
-            padding: 22px 18px 26px !important;
+            padding: 20px 18px 22px !important;
             margin: 0 auto 18px !important;
             max-width: 520px !important;
         }
         .biova-panorama-preview-heading {
-            font-size: 30px;
-            font-weight: 900;
-            color: #000000;
-            margin: 6px 2px 18px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #203E30;
+            margin: 2px 2px 14px;
             text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .biova-panorama-preview-heading span {
+            font-size: 14px;
+            font-weight: 700;
+            color: #4A6648;
+            background: rgba(74, 102, 72, 0.12);
+            border-radius: 999px;
+            padding: 3px 10px;
+        }
+        .biova-panorama-hint {
+            margin: 10px 2px 0;
+            color: #4A6648;
+            font-size: 13px;
+            text-align: center;
+        }
+        .biova-panorama-tips {
+            width: min(350px, 100%);
+            margin: 16px auto 0;
+            padding: 12px 16px;
+            border-radius: 18px;
+            background: rgba(74, 102, 72, 0.08);
+            color: #263C2B;
+            box-sizing: border-box;
+        }
+        .biova-panorama-tips-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .biova-panorama-tips ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .biova-panorama-tips li {
+            font-size: 13px;
+            line-height: 1.45;
+            margin: 0;
         }
         .st-key-biova-panorama-preview-card [data-testid="stImage"] {
             border-radius: 18px !important;
@@ -277,7 +397,8 @@ def render_panorama():
             display: none !important;
         }
         .st-key-biova-panorama-add-tile [data-testid="stFileUploaderDropzone"] {
-            border: 3px solid #1E88E5 !important;
+            border: 2px dashed rgba(38, 60, 43, 0.55) !important;
+            cursor: pointer;
             border-radius: 18px !important;
             background: rgba(249, 247, 235, 0.35) !important;
             height: 180px !important;
@@ -290,7 +411,7 @@ def render_panorama():
         }
         .st-key-biova-panorama-add-tile [data-testid="stFileUploaderDropzone"]::before {
             content: "+";
-            font-size: 96px;
+            font-size: 56px;
             font-weight: 400;
             line-height: 1;
             color: #203E30;
@@ -298,70 +419,93 @@ def render_panorama():
         }
 
         .st-key-biova-panorama-preview-card div.stButton > button {
-            min-height: 64px !important;
-            border-radius: 14px !important;
-            font-size: 22px !important;
+            min-height: 52px !important;
+            border-radius: 12px !important;
+            font-size: 18px !important;
             font-weight: 700 !important;
         }
 
         /* ===== Result card (setelah panorama berhasil dibuat) ===== */
         .st-key-biova-panorama-result-card {
-            border: 1.5px solid rgba(32, 62, 48, 0.6) !important;
-            border-radius: 44px !important;
-            background: rgba(249, 247, 235, 0.55) !important;
-            padding: 22px 18px 28px !important;
-            margin: 6px auto 18px !important;
+            border: 1.5px solid #C8D7C6 !important;
+            border-radius: 28px !important;
+            background: #F9F7EB !important;
+            padding: 16px 16px 18px !important;
+            margin: 4px auto 14px !important;
             max-width: 520px !important;
+            gap: 10px !important;
         }
         .biova-panorama-result-emoji {
             display: flex;
             justify-content: center;
-            margin: 4px 0 10px;
+            margin: 0;
         }
         .biova-panorama-result-emoji img {
-            width: 120px !important;
-            height: 120px !important;
+            width: 84px !important;
+            height: 84px !important;
             object-fit: contain;
         }
         .biova-panorama-result-title {
             text-align: center;
-            font-size: 24px;
-            font-weight: 900;
-            color: #4A6648;
-            margin: -14px 0 10px;
-            line-height: 1.1;
+            font-size: 21px;
+            font-weight: 800;
+            color: #416644;
+            margin: 0 0 2px;
+            line-height: 1.15;
         }
         .st-key-biova-panorama-result-card [data-testid="stImage"] {
-            border-radius: 18px !important;
+            border-radius: 16px !important;
             overflow: hidden !important;
-            margin-bottom: 0 !important;
+            margin: 8px 0 14px !important;
         }
         .st-key-biova-panorama-result-card [data-testid="stImage"] img {
-            border-radius: 18px !important;
-            border: 2px solid #4A6648 !important;
-            object-fit: cover;
+            border-radius: 16px !important;
+            border: 1.5px solid #C8D7C6 !important;
+            display: block !important;
         }
         .st-key-biova-panorama-result-card [data-testid="stImage"] [data-testid="stCaptionContainer"] {
             display: none !important;
         }
         .st-key-biova-panorama-result-card div.stButton > button,
         .st-key-biova-panorama-result-card div.stDownloadButton > button {
-            min-height: 64px !important;
-            border-radius: 14px !important;
-            font-size: 26px !important;
+            min-height: 48px !important;
+            border-radius: 12px !important;
+            font-size: 17px !important;
             font-weight: 700 !important;
-        }
-        .st-key-biova-panorama-result-card div.stDownloadButton > button {
-            background: #4A6648 !important;
-        }
-        .st-key-biova-panorama-result-card div.stDownloadButton {
-            margin-top: -8px !important;
-        }
-        .st-key-biova-panorama-result-card div.stButton > button[kind="secondary"] {
-            background: rgba(249, 247, 235, 0.55) !important;
-            color: #203E30 !important;
-            border: 1px solid rgba(32, 62, 48, 0.55) !important;
             box-shadow: none !important;
+        }
+        /* Unduh: sama dengan tombol Buat Panorama Baru (outline) */
+        .st-key-biova-panorama-result-card div.stDownloadButton > button {
+            background: transparent !important;
+            color: #416644 !important;
+            border: 1.5px solid #C8D7C6 !important;
+        }
+        .st-key-biova-panorama-result-card div.stDownloadButton > button:hover {
+            border-color: #558B65 !important;
+            color: #416644 !important;
+        }
+        /* Buat Panorama Baru: outline */
+        .st-key-biova-panorama-result-card div.stButton > button[kind="secondary"] {
+            background: transparent !important;
+            color: #416644 !important;
+            border: 1.5px solid #C8D7C6 !important;
+        }
+        .st-key-biova-panorama-result-card div.stButton > button[kind="secondary"]:hover {
+            border-color: #558B65 !important;
+            color: #416644 !important;
+        }
+        /* Selesai: aksi utama */
+        .st-key-biova-panorama-result-card div.stButton > button[kind="primary"] {
+            background: #416644 !important;
+            color: #F9F7EB !important;
+            border: 0 !important;
+        }
+        .st-key-biova-panorama-result-card div.stButton > button[kind="primary"]:hover {
+            background: #4F7A52 !important;
+        }
+        .st-key-biova-panorama-result-card div.stButton > button p,
+        .st-key-biova-panorama-result-card div.stDownloadButton > button p {
+            color: inherit !important;
         }
 
         /* ===== Error card (penggabungan gagal) ===== */
@@ -379,17 +523,17 @@ def render_panorama():
             display: flex;
             align-items: center;
             gap: 8px;
-            font-weight: 900;
-            font-size: 12px;
+            font-weight: 800;
+            font-size: 15px;
             color: #B23B2B;
             margin: 0;
             line-height: 1.2;
         }
         .biova-panorama-error-msg {
-            font-size: 12px;
+            font-size: 13px;
             color: #444444;
             margin: 4px 0 0;
-            line-height: 1.25;
+            line-height: 1.45;
         }
         </style>
         """,
@@ -402,7 +546,7 @@ def render_panorama():
 
         with st.container(key="biova-panorama-result-card"):
             st.markdown(
-                f'<div class="biova-panorama-result-emoji">{render_icon("smile.png", 120, "", "Berhasil", remove_bg=True)}</div>',
+                f'<div class="biova-panorama-result-emoji">{render_icon("smile.png", 84, "", "Berhasil", remove_bg=True)}</div>',
                 unsafe_allow_html=True,
             )
             st.markdown(
@@ -410,8 +554,10 @@ def render_panorama():
                 unsafe_allow_html=True,
             )
 
-            st.image(stitched_img, use_container_width=True)
-            st.markdown("<div style='height: 0px;'></div>", unsafe_allow_html=True)
+            st.image(
+                _display_jpeg(f"result-{_image_fingerprint(stitched_img)}", stitched_img, 1600),
+                use_container_width=True,
+            )
 
             img_bytes = st.session_state.get("panorama_result_bytes")
             if not img_bytes:
@@ -425,7 +571,6 @@ def render_panorama():
                 key="btn_panorama_download",
                 use_container_width=True,
             )
-            st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
             if st.button(
                 "Buat Panorama Baru",
                 key="btn_reset_panorama",
@@ -433,28 +578,47 @@ def render_panorama():
                 use_container_width=True,
             ):
                 st.session_state["panorama_images"] = []
+                st.session_state["panorama_hashes"] = []
+                st.session_state["panorama_uploader_gen"] = st.session_state.get("panorama_uploader_gen", 0) + 1
                 st.session_state["panorama_result"] = None
                 st.session_state["panorama_result_bytes"] = None
                 st.session_state["panorama_error"] = None
                 st.session_state["panorama_processed_files"] = set()
                 st.rerun()
 
+            if st.button(
+                "Selesai",
+                key="btn_panorama_done",
+                type="primary",
+                use_container_width=True,
+            ):
+                st.session_state["panorama_images"] = []
+                st.session_state["panorama_hashes"] = []
+                st.session_state["panorama_uploader_gen"] = st.session_state.get("panorama_uploader_gen", 0) + 1
+                st.session_state["panorama_result"] = None
+                st.session_state["panorama_result_bytes"] = None
+                st.session_state["panorama_error"] = None
+                st.session_state["panorama_processed_files"] = set()
+                navigate_to("dashboard")
+
         render_bottom_nav(current_active="dashboard")
         return
 
-    if len(st.session_state.get("panorama_images", [])) == 0:
-        st.markdown(
-            '<p class="biova-panorama-instruction">Pilih beberapa foto dengan bagian gambar yang saling tumpang tindih.</p>',
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(
-            """
-            <div class="biova-panorama-step-title">Buat Panorama</div>
-            <div class="biova-panorama-step-subtitle">Periksa foto pilihanmu sebelum digabungkan.</div>
-            """,
-            unsafe_allow_html=True,
-        )
+    subtitle = (
+        "Pilih 2–3 foto dengan bagian gambar yang saling tumpang tindih."
+        if len(st.session_state.get("panorama_images", [])) == 0
+        else "Periksa foto pilihanmu sebelum digabungkan."
+    )
+    st.markdown(
+        f"""
+        <div class="biova-panorama-step-title">Buat Panorama</div>
+        <div class="biova-panorama-step-subtitle">{subtitle}</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    for warning in st.session_state.pop("panorama_upload_warnings", []) or []:
+        st.warning(warning)
 
     # Stitching failure message
     if st.session_state["panorama_error"]:
@@ -498,89 +662,82 @@ def render_panorama():
 
             uploaded_files = st.file_uploader(
                 "Pilih gambar panorama",
-                type=["jpg", "jpeg", "png"],
+                type=["jpg", "jpeg", "png", "webp", "heic", "heif"],
                 accept_multiple_files=True,
-                key="uploader_multi_panorama",
+                key=_uploader_key(),
                 label_visibility="collapsed",
             )
 
+        _render_tips()
+
         if uploaded_files:
-            valid_images = []
-            for uf in uploaded_files:
-                file_id = f"{uf.name}-{getattr(uf, 'size', '')}"
-                st.session_state["panorama_processed_files"].add(file_id)
-                is_valid, msg, img, _ = validate_and_process_upload(uf)
-                if is_valid and img:
-                    valid_images.append(img)
-                else:
-                    st.warning(f"{uf.name}: {msg}")
-            if len(valid_images) > 3:
-                st.warning("Maksimal 3 foto untuk panorama. Foto sisanya diabaikan.")
-                valid_images = valid_images[:3]
-            st.session_state["panorama_images"] = valid_images
-            st.rerun()
+            _add_uploaded_files(uploaded_files)
 
     # ===== STATE 2: Preview Grid =====
     else:
         with st.container(key="biova-panorama-preview-card"):
             st.markdown(
-                '<div class="biova-panorama-preview-heading">Foto Terpilih</div>',
+                '<div class="biova-panorama-preview-heading">Foto Terpilih '
+                f'<span>{len(images)}/{MAX_PANORAMA_PHOTOS}</span></div>',
                 unsafe_allow_html=True,
             )
 
-            # Render grid 2 kolom + tile tambah foto (kotak +)
+            # Grid 2 kolom + tile tambah foto (hanya jika masih bisa menambah).
             uploaded_files = None
-            slots = [("image", idx, img) for idx, img in enumerate(images)] + [("uploader", None, None)]
+            slots = [("image", idx, img) for idx, img in enumerate(images)]
+            if len(images) < MAX_PANORAMA_PHOTOS:
+                slots.append(("uploader", None, None))
             for start in range(0, len(slots), 2):
-                c1, c2 = st.columns(2, gap="large")
+                c1, c2 = st.columns(2, gap="medium")
                 for col, (kind, idx, item) in zip((c1, c2), slots[start : start + 2]):
                     with col:
                         if kind == "uploader":
                             with st.container(key="biova-panorama-add-tile"):
                                 uploaded_files = st.file_uploader(
                                     "Tambah foto panorama",
-                                    type=["jpg", "jpeg", "png"],
+                                    type=["jpg", "jpeg", "png", "webp", "heic", "heif"],
                                     accept_multiple_files=True,
-                                    key="uploader_multi_panorama",
+                                    key=_uploader_key(),
                                     label_visibility="collapsed",
                                 )
                         else:
                             with st.container(key=f"biova-panorama-thumb-{idx}"):
-                                if st.button("✕", key=f"btn_panorama_delete_{idx}"):
-                                    remaining = [im for j, im in enumerate(images) if j != idx]
-                                    st.session_state["panorama_images"] = remaining
-                                    # Allow re-uploading the same file name after removal.
-                                    st.session_state["panorama_processed_files"] = set()
+                                if st.button("✕", key=f"btn_panorama_delete_{idx}", help="Hapus foto"):
+                                    st.session_state["panorama_images"] = [
+                                        im for j, im in enumerate(images) if j != idx
+                                    ]
+                                    st.session_state["panorama_hashes"] = [
+                                        h for j, h in enumerate(st.session_state["panorama_hashes"]) if j != idx
+                                    ]
+                                    st.session_state["panorama_error"] = None
                                     st.rerun()
-                                st.image(item, use_container_width=True)
+                                st.image(
+                                    _display_jpeg(f"thumb-{_image_fingerprint(item)}", item, 480),
+                                    use_container_width=True,
+                                )
 
             # Proses file baru (append) tanpa menghapus foto yang sudah dipilih
             if uploaded_files:
-                updated = list(images)
-                for uf in uploaded_files:
-                    file_id = f"{uf.name}-{getattr(uf, 'size', '')}"
-                    if file_id in st.session_state["panorama_processed_files"]:
-                        continue
-                    st.session_state["panorama_processed_files"].add(file_id)
-                    is_valid, msg, img, _ = validate_and_process_upload(uf)
-                    if is_valid and img:
-                        if len(updated) >= 3:
-                            st.warning("Maksimal 3 foto untuk panorama.")
-                            break
-                        updated.append(img)
-                    else:
-                        st.warning(f"{uf.name}: {msg}")
-                if updated != images:
-                    st.session_state["panorama_images"] = updated
-                    st.rerun()
+                _add_uploaded_files(uploaded_files)
 
-            st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
+            if len(images) < 2:
+                st.markdown(
+                    '<p class="biova-panorama-hint">Tambahkan minimal 1 foto lagi untuk mulai menggabungkan.</p>',
+                    unsafe_allow_html=True,
+                )
 
-            if st.button("Gabungkan Foto", key="btn_stitch_run", use_container_width=True):
+            st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+
+            if st.button(
+                "Gabungkan Foto",
+                key="btn_stitch_run",
+                use_container_width=True,
+                disabled=len(images) < 2,
+            ):
                 if len(images) < 2:
                     st.warning("Silakan pilih minimal 2 foto.")
                 else:
-                    with st.spinner("Sedang memproses homografi dan penggabungan panorama..."):
+                    with st.spinner("Sedang menggabungkan foto, tunggu sebentar..."):
                         success, stitched, msg = stitch_images(images)
                         if success:
                             st.session_state["panorama_result"] = stitched

@@ -5,7 +5,13 @@ profile photos, and total stars.
 
 import base64
 import html
+import io
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import requests
 import streamlit as st
+from PIL import Image
 
 from components.header import render_header
 from components.icons import render_icon
@@ -13,54 +19,94 @@ from components.navigation import navigate_to, render_bottom_nav, render_home_na
 from components.i18n import t
 
 from services.leaderboard_service import get_leaderboard
-from services.profile_service import get_profile_photo_path
+from services.profile_service import PROFILE_BUCKET, get_profile_photo_path
+from services.supabase_client import get_supabase_client
 
 
+_AVATAR_SIZE = 96
 
-def _get_profile_photo_mtime(user_id: int) -> int:
-    """Return the photo mtime as an int for cache-busting."""
 
+def _shrink_avatar(raw: bytes) -> str:
+    """Downscale a profile photo to a small avatar and return base64 PNG."""
     try:
-        photo = get_profile_photo_path(int(user_id))
-        if photo and photo.exists():
-            return int(photo.stat().st_mtime)
+        img = Image.open(io.BytesIO(raw)).convert("RGBA")
+        img.thumbnail((_AVATAR_SIZE, _AVATAR_SIZE), Image.LANCZOS)
+        out = io.BytesIO()
+        img.save(out, format="PNG", optimize=True)
+        raw = out.getvalue()
+    except Exception:
+        pass
+    return base64.b64encode(raw).decode("ascii")
+
+
+def _fetch_avatar_base64(storage_path: str):
+    """Download another user's photo straight from its storage path (no DB query)."""
+    try:
+        local_path = Path(storage_path)
+        if local_path.is_file():
+            return _shrink_avatar(local_path.read_bytes())
     except Exception:
         pass
 
-    return 0
+    try:
+        url = (
+            storage_path
+            if storage_path.startswith("http")
+            else get_supabase_client().storage.from_(PROFILE_BUCKET).get_public_url(storage_path)
+        )
+        response = requests.get(url, timeout=8)
+        response.raise_for_status()
+        return _shrink_avatar(response.content)
+    except Exception as error:
+        print(f"[BIOVA LEADERBOARD] Gagal mengambil foto {storage_path}: {error}")
+        return None
 
 
 @st.cache_data(ttl=300, show_spinner=False)
-def _get_profile_photo_base64(user_id: int, photo_mtime: int):
-    """Return cached base64 profile photo bytes for fast, reliable rendering.
+def _fetch_avatars_parallel(jobs: tuple) -> dict:
+    """Download (user_id, storage_path) pairs concurrently; cached for 5 minutes."""
+    if not jobs:
+        return {}
+    with ThreadPoolExecutor(max_workers=min(8, len(jobs))) as pool:
+        results = pool.map(_fetch_avatar_base64, [path for _, path in jobs])
+        return dict(zip([user_id for user_id, _ in jobs], results))
 
-    `photo_mtime` is only used to invalidate the cache when the user updates
-    their profile photo.
-    """
 
+def _prefetch_avatars(leaders, current_user_id: int) -> dict:
+    """Fetch all avatars in parallel instead of one network round trip per row."""
+    avatars: dict = {}
+
+    # Foto pengguna sendiri tetap lewat get_profile_photo_path, yang cache-nya
+    # dibersihkan saat foto diganti, agar perubahan langsung terlihat.
     try:
-        photo = get_profile_photo_path(int(user_id))
+        photo = get_profile_photo_path(int(current_user_id))
         if photo and photo.exists():
-            return base64.b64encode(photo.read_bytes()).decode("ascii")
+            avatars[int(current_user_id)] = _shrink_avatar(photo.read_bytes())
     except Exception:
-        return None
+        pass
 
-    return None
+    jobs = tuple(sorted(
+        (int(row["user_id"]), str(row["profile_photo_path"]))
+        for row in leaders
+        if row.get("profile_photo_path")
+        and int(row["user_id"]) != int(current_user_id)
+    ))
+    avatars.update(_fetch_avatars_parallel(jobs))
+
+    return avatars
 
 
-def _leader_avatar(row, size_class=""):
-    """Render user avatar using Supabase Storage profile photo."""
+
+def _leader_avatar(row, size_class="", avatars=None):
+    """Render user avatar from the prefetched profile photos."""
 
     username = str(row.get("username") or "?")
     image_html = ""
 
     try:
         user_id = row.get("user_id")
-        if user_id is not None:
-            photo_data = _get_profile_photo_base64(
-                int(user_id),
-                _get_profile_photo_mtime(int(user_id)),
-            )
+        if user_id is not None and avatars:
+            photo_data = avatars.get(int(user_id))
             if photo_data:
                 image_html = (
                     f'<img src="data:image/png;base64,{photo_data}" '
@@ -109,6 +155,8 @@ def render_leaderboard():
         st.info(t("leaderboard.empty"))
         render_bottom_nav(current_active="leaderboard")
         return
+
+    avatars = _prefetch_avatars(leaders, int(user["id"]))
 
     leaders_by_rank = {
         int(row["rank"]): row
@@ -172,7 +220,7 @@ def render_leaderboard():
             f'<div class="{slot_class}">'
             f'{crown}'
             f'<span class="biova-leaderboard-place">{place}</span>'
-            f'{_leader_avatar(row, "biova-leaderboard-avatar--podium")}'
+            f'{_leader_avatar(row, "biova-leaderboard-avatar--podium", avatars)}'
             f'<strong class="biova-leaderboard-podium-name">'
             f'{html.escape(str(row["username"]))}'
             '</strong>'
@@ -219,7 +267,7 @@ def render_leaderboard():
                     {rank}
                 </span>
 
-                {_leader_avatar(row, "biova-leaderboard-avatar--list")}
+                {_leader_avatar(row, "biova-leaderboard-avatar--list", avatars)}
 
                 <span class="biova-leaderboard-name">
                     {html.escape(str(row["username"]))}

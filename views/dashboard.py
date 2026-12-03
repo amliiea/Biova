@@ -10,9 +10,171 @@ from components.navigation import navigate_to
 from components.cards import render_category_card, render_panorama_banner
 from services.config import COLOR_PRIMARY
 from components.i18n import t
+from components.icons import render_icon
 
 
 NESAMATE_CHALLENGE_URL = "https://nesamate.vercel.app/?screen=challenge"
+
+
+_MISSION_POPUP_CSS = """
+<style>
+@keyframes biovaMissionPop {
+    0%   { opacity: 0; transform: translateY(40px) scale(0.86); }
+    60%  { opacity: 1; transform: translateY(-6px) scale(1.02); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes biovaMissionItem {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+div[role="dialog"]:has(.st-key-biova-mission-popup) {
+    background: #F9F7EB !important;
+    border-radius: 28px !important;
+    border: 1.5px solid #C8D7C6 !important;
+    box-shadow: 0 18px 48px rgba(32, 62, 48, 0.18) !important;
+    padding: 6px 6px 10px !important;
+    /* Animasi pop-up saat muncul */
+    animation: biovaMissionPop 520ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    transform-origin: center bottom;
+}
+.biova-mission__item,
+.biova-mission__target {
+    animation: biovaMissionItem 380ms ease-out both;
+}
+.biova-mission__item:nth-child(1) { animation-delay: 260ms; }
+.biova-mission__item:nth-child(2) { animation-delay: 360ms; }
+.biova-mission__item:nth-child(3) { animation-delay: 460ms; }
+.biova-mission__target { animation-delay: 580ms; }
+@media (prefers-reduced-motion: reduce) {
+    div[role="dialog"]:has(.st-key-biova-mission-popup),
+    .biova-mission__item,
+    .biova-mission__target {
+        animation: none !important;
+    }
+}
+div[role="dialog"]:has(.st-key-biova-mission-popup) h2,
+div[role="dialog"]:has(.st-key-biova-mission-popup) [data-testid="stDialogHeader"] div {
+    color: #203E30 !important;
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+}
+div[role="dialog"]:has(.st-key-biova-mission-popup) button[aria-label="Close"] {
+    color: #50654B !important;
+}
+.biova-mission {
+    color: #4A5A47;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.biova-mission__intro {
+    margin: 0 0 18px;
+}
+.biova-mission__subtitle {
+    color: #203E30;
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 12px;
+}
+.biova-mission__list {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.biova-mission__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+.biova-mission__check {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #50654B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+.biova-mission__check svg {
+    width: 16px;
+    height: 16px;
+}
+.biova-mission__item strong {
+    display: block;
+    color: #203E30;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+.biova-mission__item span {
+    display: block;
+    font-size: 14px;
+}
+.biova-mission__target {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(80, 101, 75, 0.1);
+    color: #203E30;
+    font-size: 16px;
+    font-weight: 800;
+}
+</style>
+"""
+
+_CHECK_ICON = (
+    '<span class="biova-mission__check" aria-hidden="true">'
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#F9F7EB" stroke-width="3" '
+    'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    "</span>"
+)
+
+
+def _mark_mission_popup_seen():
+    # Dicatat saat pengguna menutup pop-up (✕, klik di luar, atau Esc),
+    # sehingga rerun otomatis tidak membuat pop-up hilang sebelum terlihat.
+    st.session_state["nesa_mission_popup_shown"] = True
+
+
+@st.dialog(
+    "Yuk, Kumpulkan 5 Bintang!",
+    width="small",
+    position="center",
+    on_dismiss=_mark_mission_popup_seen,
+)
+def _show_nesamate_mission_popup():
+    """Pop-up misi untuk pengguna yang masuk melalui NesaMate."""
+    steps = [
+        ("Identifikasi Hewan", "Unggah foto hewan untuk mengenali jenis dan karakteristiknya."),
+        ("Identifikasi Tumbuhan", "Unggah foto tumbuhan untuk mengetahui jenis dan karakteristiknya."),
+        ("Kerjakan Kuis", "Jawab pertanyaan seputar flora dan fauna untuk menguji pengetahuanmu."),
+    ]
+    items = "".join(
+        f'<li class="biova-mission__item">{_CHECK_ICON}'
+        f"<div><strong>{title}</strong><span>{desc}</span></div></li>"
+        for title, desc in steps
+    )
+    with st.container(key="biova-mission-popup"):
+        st.html(_MISSION_POPUP_CSS)
+        st.html(
+            '<div class="biova-mission">'
+            '<p class="biova-mission__intro">Jelajahi dunia flora dan fauna bersama BIOVA! '
+            "Selesaikan berbagai aktivitas menarik untuk mendapatkan bintang dan "
+            "tuntaskan tantanganmu.</p>"
+            '<div class="biova-mission__subtitle">Cara Mendapatkan Bintang</div>'
+            f'<ul class="biova-mission__list">{items}</ul>'
+            '<div class="biova-mission__target">'
+            f'{render_icon("bintang", 24, "", "Bintang")} Target Misi: 5 Bintang</div>'
+            "</div>"
+        )
 
 
 def render_dashboard():
@@ -31,6 +193,11 @@ def render_dashboard():
     # HEADER
     # ==========================================
     render_header(show_stars=True)
+
+    # Pop-up misi: untuk semua cara masuk (NesaMate maupun login biasa),
+    # sekali saat pertama masuk dashboard di setiap sesi.
+    if not st.session_state.get("nesa_mission_popup_shown"):
+        _show_nesamate_mission_popup()
 
     if st.session_state.pop("upload_star_awarded", False):
         st.toast(
