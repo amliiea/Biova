@@ -9,7 +9,7 @@ from pathlib import Path
 import streamlit as st
 from components.header import render_header
 from components.icons import render_icon
-from components.navigation import navigate_to, render_bottom_nav
+from components.navigation import navigate_to, render_bottom_nav, render_home_nav
 from services.leaderboard_service import get_leaderboard
 from components.i18n import t
 
@@ -39,7 +39,8 @@ def render_leaderboard():
         navigate_to("login")
         return
 
-    render_header(show_stars=True)
+    render_header(show_stars=True, show_nav=False)
+    render_home_nav(current_active="leaderboard")
 
     leaders = get_leaderboard(limit=None)
 

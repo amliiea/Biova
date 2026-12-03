@@ -56,3 +56,4 @@ arsip/
 .DS_Store
 .streamlit/secrets.toml
 .tmp_streamlit.log
+.cache/
