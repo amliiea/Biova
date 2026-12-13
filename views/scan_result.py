@@ -154,25 +154,30 @@ def render_scan_result():
                     record_nesamate_stars(1, category=category)
 
                 st.session_state["upload_star_awarded"] = awarded
-                try:
-                    stats = get_user_stats(user["id"])
-                    latest_stars = int(stats["stars"])
-                    if awarded:
-                        latest_stars = max(
-                            latest_stars,
-                            int(st.session_state.get("user_stars", user.get("stars", 0))) + 1,
-                        )
-                    user["stars"] = latest_stars
-                    st.session_state["user_stars"] = latest_stars
-                except Exception:
-                    if awarded:
-                        current_stars = int(
-                            st.session_state.get("user_stars", user.get("stars", 0))
-                        )
-                        user["stars"] = current_stars + 1
-                        st.session_state["user_stars"] = current_stars + 1
-                    else:
-                        st.session_state["upload_star_error"] = True
+                if st.session_state.get("mode") == "nesamate":
+                    # Mode NesaMate: bintang sudah dicatat di session_state
+                    # (record_nesamate_stars), bukan dari akun Supabase.
+                    pass
+                else:
+                    try:
+                        stats = get_user_stats(user["id"])
+                        latest_stars = int(stats["stars"])
+                        if awarded:
+                            latest_stars = max(
+                                latest_stars,
+                                int(st.session_state.get("user_stars", user.get("stars", 0))) + 1,
+                            )
+                        user["stars"] = latest_stars
+                        st.session_state["user_stars"] = latest_stars
+                    except Exception:
+                        if awarded:
+                            current_stars = int(
+                                st.session_state.get("user_stars", user.get("stars", 0))
+                            )
+                            user["stars"] = current_stars + 1
+                            st.session_state["user_stars"] = current_stars + 1
+                        else:
+                            st.session_state["upload_star_error"] = True
                 st.session_state["scan_widget_generation"] = (
                     int(st.session_state.get("scan_widget_generation", 0)) + 1
                 )
