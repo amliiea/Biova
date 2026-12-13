@@ -37,7 +37,17 @@ def render_header(
     # ==========================================
     # USER STATS
     # ==========================================
-    if user:
+    if user and st.session_state.get("mode") == "nesamate":
+        # Mode NesaMate: hanya bintang yang didapat lewat NesaMate (mulai 0),
+        # bukan bintang akun Supabase lama.
+        visitor_id = str(st.session_state.get("visitor_id") or "")
+        stars = int(
+            st.session_state.get("nesa_total_stars", {}).get(visitor_id, 0)
+        )
+        user["stars"] = stars
+        st.session_state["user_stars"] = stars
+
+    elif user:
         try:
             stats = _get_cached_user_stats(int(user["id"]))
             database_stars = int(stats.get("stars", 0))
@@ -64,7 +74,8 @@ def render_header(
     # ==========================================
     photo_html = ""
 
-    if user:
+    # Mode NesaMate: jangan tampilkan foto akun Supabase lama.
+    if user and st.session_state.get("mode") != "nesamate":
         try:
             photo_data = get_profile_photo_base64(user["id"])
 

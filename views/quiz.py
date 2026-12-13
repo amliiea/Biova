@@ -395,12 +395,13 @@ def render_quiz():
                     # if the database policy does not allow writing.
                     pass
 
-                st.session_state["user_stars"] = int(
-                    st.session_state.get(
-                        "user_stars",
-                        user.get("stars", 0),
-                    )
-                ) + stars_won
+                if st.session_state.get("mode") != "nesamate":
+                    st.session_state["user_stars"] = int(
+                        st.session_state.get(
+                            "user_stars",
+                            user.get("stars", 0),
+                        )
+                    ) + stars_won
 
                 user["stars"] = st.session_state["user_stars"]
 
