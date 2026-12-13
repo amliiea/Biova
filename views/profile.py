@@ -455,11 +455,11 @@ def render_profile():
 
                 navigate_to("welcome")
 
-        # BACK TO NESAMATE
+        # BACK TO NESAMATE: selalu tersedia untuk pengguna NesaMate,
+        # agar bisa kembali kapan saja (tidak harus menunggu 5 bintang).
         nesa_user = st.session_state.get("nesa_user")
-        completed = st.session_state.get("nesa_completed_sent", False)
 
-        if nesa_user and completed:
+        if nesa_user and st.session_state.get("mode") == "nesamate":
             st.link_button(
                 "🌿  Kembali ke NesaMate",
                 NESAMATE_HOME_URL,

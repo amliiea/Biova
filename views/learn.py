@@ -43,6 +43,10 @@ def render_learn():
         if local_completed.get(f"{int(user['id'])}:{category}"):
             return True
 
+        # Mode NesaMate: status kuis hanya dari sesi ini.
+        if st.session_state.get("mode") == "nesamate":
+            return False
+
         try:
             return is_quiz_completed(user["id"], category)
         except Exception:

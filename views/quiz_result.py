@@ -232,19 +232,13 @@ def render_quiz_result():
     )
 
     # Tombol kembali berdasarkan sumber login pengguna
-    if st.session_state.get("nesa_user"):
-        st.link_button(
-            "Kembali ke NesaMate",
-            "https://nesamate.vercel.app/?screen=challenge",
-            icon=":material/arrow_back:",
-            width="stretch",
-        )
-    else:
-        # Tombol untuk pengguna BIOVA biasa
-        if st.button(
-            "Selesai",
-            key="btn_quiz_result_done",
-            icon=":material/check_circle:",
-            width="stretch",
-        ):
-            navigate_to("learn")
+    # Semua pengguna (NesaMate maupun biasa): tombol Selesai.
+    # Pengguna NesaMate kembali ke NesaMate lewat pop-up "Misi Selesai",
+    # Dashboard, atau Profil.
+    if st.button(
+        "Selesai",
+        key="btn_quiz_result_done",
+        icon=":material/check_circle:",
+        width="stretch",
+    ):
+        navigate_to("learn")

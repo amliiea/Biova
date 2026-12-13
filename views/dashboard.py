@@ -177,6 +177,104 @@ def _show_nesamate_mission_popup():
         )
 
 
+_DONE_POPUP_CSS = """
+<style>
+.biova-mission__target--done {
+    margin: 0 0 18px;
+}
+.biova-mission__choices {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.biova-mission-done__home {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: #50654B;
+    color: #FFFFFF !important;
+    font-size: 16px;
+    font-weight: 800;
+    text-decoration: none !important;
+}
+.biova-mission-done__home:hover {
+    background: #5E7658;
+}
+div[role="dialog"]:has(.st-key-biova-mission-popup) .st-key-btn_nesa_done_stay button {
+    min-height: 48px !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: #50654B !important;
+    border: 1.5px solid #C8D7C6 !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+}
+</style>
+"""
+
+
+def _mark_done_popup_seen():
+    st.session_state["nesa_done_popup_pending"] = False
+
+
+@st.dialog(
+    "Hore, Misi Selesai!",
+    width="small",
+    position="center",
+    on_dismiss=_mark_done_popup_seen,
+)
+def _show_nesamate_done_popup():
+    """Pop-up saat pengguna NesaMate mengumpulkan 5 bintang."""
+    choices = [
+        ("Kembali ke NesaMate", "Lanjutkan petualanganmu ke tantangan berikutnya di NesaMate."),
+        ("Tetap di BIOVA", "Terus jelajahi flora dan fauna. Bintang berikutnya dihitung untuk misi baru."),
+    ]
+    items = "".join(
+        f'<li class="biova-mission__item">{_CHECK_ICON}'
+        f"<div><strong>{title}</strong><span>{desc}</span></div></li>"
+        for title, desc in choices
+    )
+    with st.container(key="biova-mission-popup"):
+        st.html(_MISSION_POPUP_CSS + _DONE_POPUP_CSS)
+        st.html(
+            '<div class="biova-mission">'
+            '<p class="biova-mission__intro">Selamat! Kamu berhasil mengumpulkan 5 bintang '
+            "dan menuntaskan misi BIOVA. Pencapaianmu sudah tercatat di NesaMate.</p>"
+            '<div class="biova-mission__target biova-mission__target--done">'
+            f'{render_icon("bintang", 24, "", "Bintang")} 5 Bintang Terkumpul</div>'
+            '<div class="biova-mission__subtitle">Mau lanjut ke mana?</div>'
+            f'<ul class="biova-mission__choices">{items}</ul>'
+            f'<a class="biova-mission-done__home" href="{NESAMATE_CHALLENGE_URL}" '
+            'target="_top" rel="noopener">Kembali ke NesaMate</a>'
+            "</div>"
+        )
+        if st.button(
+            "Tetap di BIOVA",
+            key="btn_nesa_done_stay",
+            use_container_width=True,
+        ):
+            _mark_done_popup_seen()
+            st.rerun()
+
+
+def show_nesamate_done_popup_if_pending() -> None:
+    """Dipanggil app.py setelah halaman dirender (mode NesaMate saja)."""
+    if (
+        st.session_state.get("mode") == "nesamate"
+        and st.session_state.get("nesa_done_popup_pending")
+        and st.session_state.get("authenticated_user")
+        and not st.session_state.get("_biova_mission_popup_open")
+    ):
+        _show_nesamate_done_popup()
+
+
 def render_dashboard():
     """Renders the primary Dashboard screen."""
 
@@ -197,6 +295,8 @@ def render_dashboard():
     # Pop-up misi: untuk semua cara masuk (NesaMate maupun login biasa),
     # sekali saat pertama masuk dashboard di setiap sesi.
     if not st.session_state.get("nesa_mission_popup_shown"):
+        # Satu dialog per rerun: pop-up misi didahulukan.
+        st.session_state["_biova_mission_popup_open"] = True
         _show_nesamate_mission_popup()
 
     if st.session_state.pop("upload_star_awarded", False):

@@ -133,6 +133,10 @@ def mark_quiz_completed(
 ) -> bool:
     """Menyimpan penanda penyelesaian kuis tanpa menambah bintang."""
 
+    # Mode NesaMate: status kuis hanya di session_state (completed_quizzes).
+    if _nesa_visitor_id():
+        return True
+
     reference_id = f"quiz_completed_{category.lower()}_v1"
 
     return _add_reward(
@@ -351,6 +355,8 @@ def sync_nesamate_completion(
         return False
 
     st.session_state["nesa_completed_sent"] = True
+    # Tampilkan pop-up "Misi Selesai" (views/dashboard.py) di halaman berikutnya.
+    st.session_state["nesa_done_popup_pending"] = True
     st.session_state["nesa_completed_event_id"] = event_id
 
     # Mulai sesi baru.
@@ -374,6 +380,16 @@ def award_upload_star(
     category: Optional[str] = None,
 ) -> bool:
     """Memberikan satu bintang untuk upload yang valid."""
+
+    # Mode NesaMate: bintang hanya di session_state, tanpa Supabase.
+    if _nesa_visitor_id():
+        seen = set(st.session_state.get("nesa_upload_rewards", ()))
+        if image_hash in seen:
+            return False
+        seen.add(image_hash)
+        st.session_state["nesa_upload_rewards"] = seen
+        record_nesamate_stars(1, category=category)
+        return True
 
     awarded = _add_reward(
         user_id,
@@ -406,6 +422,16 @@ def award_quiz_rewards(
 
     category = category.lower()
     score = max(0, min(int(score), max_questions))
+
+    # Mode NesaMate: 1 bintang per jawaban benar, disimpan di session_state.
+    if _nesa_visitor_id():
+        record_nesamate_stars(
+            score,
+            category=category,
+            chapter_id=chapter_id,
+            quiz_score=score,
+        )
+        return score
 
     legacy = question_ids is None
 

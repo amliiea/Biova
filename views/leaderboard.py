@@ -63,8 +63,45 @@ def _nesamate_leaders() -> list:
 def _leaders_for_mode() -> list:
     """Baris leaderboard sesuai mode login."""
     if _is_nesamate_mode():
-        return _nesamate_leaders()
+        return _with_my_nesamate_row(_nesamate_leaders())
     return get_leaderboard(limit=None)
+
+
+def _with_my_nesamate_row(rows: list) -> list:
+    """Server NesaMate baru mencatat pengguna setelah event completed.
+    Tampilkan juga baris milik sendiri dengan bintang sesi ini (header/profil),
+    agar pengguna baru langsung terlihat di papan peringkat.
+    """
+    nesa_user = st.session_state.get("nesa_user") or {}
+    my_id = str(nesa_user.get("visitor_id") or "")
+    if not my_id:
+        return rows
+
+    my_stars = int(st.session_state.get("nesa_total_stars", {}).get(my_id, 0))
+    rows = [dict(row) for row in rows]
+    mine = next((row for row in rows if str(row.get("user_id")) == my_id), None)
+
+    if mine is None:
+        rows.append({
+            "rank": 0,
+            "user_id": my_id,
+            "username": str(
+                st.session_state.get("display_name")
+                or nesa_user.get("display_name")
+                or "?"
+            ),
+            "stars": my_stars,
+            "profile_photo_path": None,
+        })
+    elif my_stars <= int(mine.get("stars") or 0):
+        return rows
+    else:
+        mine["stars"] = my_stars
+
+    rows.sort(key=lambda row: -int(row.get("stars") or 0))
+    for rank, row in enumerate(rows, start=1):
+        row["rank"] = rank
+    return rows
 
 
 def _my_leader_id(user) -> str:
