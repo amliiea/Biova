@@ -164,6 +164,14 @@ def _preload_app_shell() -> None:
           html, body, .stApp, [data-testid="stAppViewContainer"] {
             background: #E6E3D7 !important;
           }
+          /* Saat pindah halaman, Streamlit memudarkan elemen lama (stale) sehingga
+             layar tampak putih. Biarkan tetap utuh sampai halaman baru siap. */
+          [data-stale="true"],
+          [data-stale="true"] * {
+            opacity: 1 !important;
+            transition: none !important;
+            filter: none !important;
+          }
         </style>
         """,
         unsafe_allow_html=True,
@@ -302,6 +310,26 @@ def handle_nesamate_login():
 
     # Riwayat NesaMate dari kunjungan sebelumnya (bintang & kuis selesai).
     saved_stars, saved_quizzes = load_nesamate_progress(user_data.get("id"))
+
+    # Sinkron dengan skor di server NesaMate (leaderboard): kalau server
+    # mencatat lebih banyak (mis. dari kunjungan sebelum riwayat disimpan),
+    # mulai dari angka server agar header/profil = leaderboard, lalu bintang
+    # baru ditambahkan di atasnya (5 + 1 = 6).
+    try:
+        from views.leaderboard import _nesamate_leaders
+
+        server_row = next(
+            (
+                row for row in _nesamate_leaders()
+                if str(row.get("user_id")) == visitor_id
+            ),
+            None,
+        )
+        server_stars = int(server_row.get("stars") or 0) if server_row else 0
+    except Exception as error:
+        print(f"[BIOVA NESAMATE] Gagal membaca skor server: {error}")
+        server_stars = 0
+    saved_stars = max(int(saved_stars or 0), server_stars)
 
     # Simpan identitas NesaMate
     st.session_state["nesa_verified_token"] = token
@@ -464,6 +492,13 @@ def main():
     perf_start = time.perf_counter()
     view_func()
     log_performance(f"render_{current_page}", perf_start)
+
+    # Siapkan data Peringkat/Profil di latar belakang (tidak menunda halaman ini).
+    if st.session_state.get("authenticated_user"):
+        from views.leaderboard import prefetch_leaderboard_in_background
+        prefetch_leaderboard_in_background(
+            (st.session_state.get("authenticated_user") or {}).get("id")
+        )
 
     # Pop-up "Misi Selesai" untuk pengguna NesaMate yang baru mencapai 5 bintang.
     from views.dashboard import show_nesamate_done_popup_if_pending
