@@ -133,8 +133,14 @@ def mark_quiz_completed(
 ) -> bool:
     """Menyimpan penanda penyelesaian kuis tanpa menambah bintang."""
 
-    # Mode NesaMate: status kuis hanya di session_state (completed_quizzes).
+    # Mode NesaMate: status kuis di session_state, juga disimpan permanen.
     if _nesa_visitor_id():
+        _nesa_persist([{
+            "user_id": user_id,
+            "reward_type": _NESA_QUIZ_DONE_TYPE,
+            "reference_id": category.lower(),
+            "stars_awarded": 0,
+        }])
         return True
 
     reference_id = f"quiz_completed_{category.lower()}_v1"
@@ -200,6 +206,67 @@ def get_user_stats(
 # =========================================================
 # NESAMATE POS 2 (mode "nesamate")
 # =========================================================
+
+# Progres NesaMate disimpan permanen di reward_events dengan jenis khusus,
+# terpisah dari bintang login biasa, agar tetap ada saat masuk lagi.
+_NESA_STAR_TYPES = ("nesa_upload", "nesa_quiz_question")
+_NESA_QUIZ_DONE_TYPE = "nesa_quiz_completed"
+
+
+def _nesa_persist(rows: List[Dict[str, Any]]) -> None:
+    """Simpan reward NesaMate; duplikat diabaikan, kegagalan tidak membuat error."""
+    rows = [row for row in rows if int(row.get("user_id") or 0) > 0]
+    if not rows:
+        return
+    try:
+        (
+            get_supabase_client()
+            .table("reward_events")
+            .upsert(
+                rows,
+                on_conflict="user_id,reward_type,reference_id",
+                ignore_duplicates=True,
+            )
+            .execute()
+        )
+    except Exception as error:
+        print(f"[BIOVA NESAMATE] Gagal menyimpan progres: {error}")
+
+
+def load_nesamate_progress(user_id: int):
+    """(total bintang NesaMate, kategori kuis selesai) dari sesi-sesi sebelumnya."""
+    try:
+        user_id = int(user_id or 0)
+    except (TypeError, ValueError):
+        user_id = 0
+    if user_id <= 0:
+        return 0, set()
+    try:
+        rows = (
+            get_supabase_client()
+            .table("reward_events")
+            .select("reward_type,reference_id,stars_awarded")
+            .eq("user_id", user_id)
+            .in_("reward_type", list(_NESA_STAR_TYPES) + [_NESA_QUIZ_DONE_TYPE])
+            .execute()
+            .data
+            or []
+        )
+    except Exception as error:
+        print(f"[BIOVA NESAMATE] Gagal memuat progres: {error}")
+        return 0, set()
+
+    total = sum(
+        int(row.get("stars_awarded") or 0)
+        for row in rows
+        if row.get("reward_type") in _NESA_STAR_TYPES
+    )
+    done = {
+        str(row.get("reference_id"))
+        for row in rows
+        if row.get("reward_type") == _NESA_QUIZ_DONE_TYPE
+    }
+    return total, done
 
 def _nesa_visitor_id() -> Optional[str]:
     """visitor_id bila sesi ini masuk lewat NesaMate, selain itu None."""
@@ -389,6 +456,12 @@ def award_upload_star(
         seen.add(image_hash)
         st.session_state["nesa_upload_rewards"] = seen
         record_nesamate_stars(1, category=category)
+        _nesa_persist([{
+            "user_id": user_id,
+            "reward_type": "nesa_upload",
+            "reference_id": str(image_hash),
+            "stars_awarded": 1,
+        }])
         return True
 
     awarded = _add_reward(
@@ -423,7 +496,8 @@ def award_quiz_rewards(
     category = category.lower()
     score = max(0, min(int(score), max_questions))
 
-    # Mode NesaMate: 1 bintang per jawaban benar, disimpan di session_state.
+    # Mode NesaMate: 1 bintang per jawaban benar, disimpan di session_state
+    # dan permanen (reward_events, jenis nesa_quiz_question).
     if _nesa_visitor_id():
         record_nesamate_stars(
             score,
@@ -431,6 +505,21 @@ def award_quiz_rewards(
             chapter_id=chapter_id,
             quiz_score=score,
         )
+        attempt = attempt_id or uuid.uuid4().hex
+        ids = (
+            [str(question_id) for question_id in question_ids][:score]
+            if question_ids
+            else [str(index) for index in range(1, score + 1)]
+        )
+        _nesa_persist([
+            {
+                "user_id": user_id,
+                "reward_type": "nesa_quiz_question",
+                "reference_id": f"{attempt}_{category}_q{question_id}",
+                "stars_awarded": 1,
+            }
+            for question_id in ids
+        ])
         return score
 
     legacy = question_ids is None

@@ -2,6 +2,7 @@
 Main application entry point and centralized routing controller.
 """
 
+import re
 import streamlit as st
 import time
 def log_performance(label: str, start_time: float):
@@ -31,6 +32,52 @@ st.set_page_config(
 )
 
 import streamlit.components.v1 as _components
+
+
+def _early_phone_frame_redirect() -> None:
+    """Desktop/iPad: pindah ke bingkai HP SEBELUM app memuat apa pun.
+
+    Tanpa ini app dimuat dua kali (di luar lalu di dalam bingkai) dan token
+    NesaMate bisa terpakai oleh pemuatan pertama. HP tidak terpengaruh.
+    """
+    if st.query_params.get("biova_framed") == "1":
+        st.session_state["_biova_framed"] = True
+    if st.session_state.get("_biova_framed"):
+        return
+    try:
+        user_agent = str(st.context.headers.get("User-Agent") or "")
+    except Exception:
+        user_agent = ""
+    if not user_agent or re.search(r"Mobi|Android|iPhone|iPod", user_agent):
+        return
+
+    _components.html(
+        """
+        <script>
+        (function () {
+          try {
+            var app = window.parent;
+            var frame = app.frameElement;
+            var target;
+            if (frame && frame.id === "biova-phone") {
+              // Sudah di dalam bingkai: tandai saja agar app langsung dimuat.
+              var url = new URL(app.location.href);
+              url.searchParams.set("biova_framed", "1");
+              target = url.href;
+            } else {
+              var base = app.location.pathname.replace(/[^/]*$/, "");
+              target = base + "app/static/phone.html" + app.location.search + app.location.hash;
+            }
+            var s = app.document.createElement("script");
+            s.textContent = "window.location.replace(" + JSON.stringify(target) + ");";
+            app.document.head.appendChild(s);
+          } catch (e) { /* abaikan */ }
+        })();
+        </script>
+        """,
+        height=0,
+    )
+    st.stop()
 
 
 def _redirect_wide_screens_to_phone_frame() -> None:
@@ -90,6 +137,7 @@ def _redirect_wide_screens_to_phone_frame() -> None:
 from components.theme import apply_theme
 from components.i18n import init_language, set_language
 from services.db import init_db
+from services.game_service import load_nesamate_progress
 from services.auth_service import (
     get_or_create_oauth_user,
     get_or_create_nesamate_user,
@@ -252,6 +300,9 @@ def handle_nesamate_login():
         print(f"[BIOVA NESAMATE] {message}")
         user_data = {"id": 0, "language": "id"}
 
+    # Riwayat NesaMate dari kunjungan sebelumnya (bintang & kuis selesai).
+    saved_stars, saved_quizzes = load_nesamate_progress(user_data.get("id"))
+
     # Simpan identitas NesaMate
     st.session_state["nesa_verified_token"] = token
     st.session_state["mode"] = "nesamate"
@@ -260,7 +311,11 @@ def handle_nesamate_login():
     st.session_state["nesa_user"] = {**visitor, "visitor_id": visitor_id,
                                      "display_name": display_name}
     st.session_state["nesa_stars"] = {visitor_id: 0}
-    st.session_state["nesa_total_stars"] = {visitor_id: 0}
+    st.session_state["nesa_total_stars"] = {visitor_id: saved_stars}
+    st.session_state["completed_quizzes"] = {
+        f"{int(user_data.get('id') or 0)}:{category}": True
+        for category in saved_quizzes
+    }
     st.session_state["nesa_session_id"] = None
     st.session_state["nesa_started_sent"] = False
     st.session_state["nesa_completed_sent"] = False
@@ -270,10 +325,10 @@ def handle_nesamate_login():
         **user_data,
         "username": display_name,
         "email": "",
-        "stars": 0,
+        "stars": saved_stars,
     }
     st.session_state["is_authenticated"] = True
-    st.session_state["user_stars"] = 0
+    st.session_state["user_stars"] = saved_stars
     # Pengguna NesaMate tetap harus melewati onboarding.
     st.session_state["welcome_onboarded"] = False
     st.session_state["onboarding_step"] = 1
@@ -295,6 +350,7 @@ def main():
     st.session_state["_biova_theme_applied"] = False
     st.session_state["_biova_mission_popup_open"] = False
     _preload_app_shell()
+    _early_phone_frame_redirect()
     _redirect_wide_screens_to_phone_frame()
 
     # Ensure database is initialized
