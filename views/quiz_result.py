@@ -12,7 +12,12 @@ from components.navigation import navigate_to, render_back_icon_button
 from components.theme import apply_theme
 from services.leaderboard_service import get_leaderboard
 from services.profile_service import get_profile_photo_path
-from views.leaderboard import _prefetch_avatars
+from views.leaderboard import (
+    _is_my_row,
+    _leaders_for_mode,
+    _my_leader_id,
+    _prefetch_avatars,
+)
 
 
 def _get_profile_photo_mtime(user_id: int) -> int:
@@ -120,17 +125,18 @@ def render_quiz_result():
     stars_won = int(st.session_state.get("last_quiz_stars_won", 0))
     leaderboard_error = False
     try:
-        leaderboard = get_leaderboard(limit=None)
+        leaderboard = _leaders_for_mode()
     except Exception:
         leaderboard = []
         leaderboard_error = True
     user_id = int(user["id"])
+    my_id = _my_leader_id(user)
     rank = next(
-        (int(row["rank"]) for row in leaderboard if int(row["user_id"]) == user_id),
+        (int(row["rank"]) for row in leaderboard if _is_my_row(row, my_id)),
         None,
     )
     user_row = next(
-        (row for row in leaderboard if int(row["user_id"]) == user_id),
+        (row for row in leaderboard if _is_my_row(row, my_id)),
         None,
     )
     shown_leaders = leaderboard
@@ -182,7 +188,7 @@ def render_quiz_result():
         avatars = {}
 
     rows_html = "".join(
-        f'<div class="quiz-result-leader-row{" is-me" if int(row["user_id"]) == user_id else ""}">'
+        f'<div class="quiz-result-leader-row{" is-me" if _is_my_row(row, my_id) else ""}">'
         f'<span class="quiz-result-rank-number">{int(row["rank"])}</span>'
         f'{_result_avatar(row, avatars)}'
         f'<strong>{html.escape(str(row["username"]))}</strong>'

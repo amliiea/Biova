@@ -96,6 +96,7 @@ def render_login():
             if success:
                 st.session_state["authenticated_user"] = user_data
                 st.session_state["user_stars"] = user_data.get("stars", 0)
+                st.session_state["mode"] = "manual"
                 selected = st.session_state.get("language")
                 if not st.session_state.get("_language_explicit"):
                     selected = user_data.get("language", "id")

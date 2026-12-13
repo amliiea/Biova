@@ -12,7 +12,7 @@ from components.navigation import navigate_to, render_back_icon_button, render_b
 from components.scan_result_flip_card import build_scan_result_flip_card_html
 from services.edukasi_service import get_education_info
 from services.model3d_service import get_model3d_info
-from services.game_service import award_upload_star, get_user_stats
+from services.game_service import award_upload_star, get_user_stats, record_nesamate_stars
 from services.config import COLOR_ERROR
 from components.sfx import play_sfx
 
@@ -146,9 +146,12 @@ def render_scan_result():
                     awarded = award_upload_star(
                         user["id"],
                         reward_id,
+                        category=category,
                     )
                 except Exception:
                     st.session_state["upload_star_error"] = True
+                    # NesaMate: bintang sesi tetap tercatat.
+                    record_nesamate_stars(1, category=category)
 
                 st.session_state["upload_star_awarded"] = awarded
                 try:

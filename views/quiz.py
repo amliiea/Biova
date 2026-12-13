@@ -5,11 +5,6 @@ import time
 
 import streamlit as st
 
-from services.nesamate_service import (
-    send_nesamate_event,
-    generate_event_id,
-)
-
 from components.i18n import localize_quiz_question, t
 from components.icons import render_icon
 from components.navigation import (
@@ -22,6 +17,7 @@ from components.sfx import play_sfx
 from services.config import COLOR_ERROR, COLOR_PRIMARY
 from services.game_service import (
     award_quiz_rewards,
+    record_nesamate_stars,
     is_quiz_completed,
     mark_quiz_completed,
 )
@@ -371,6 +367,10 @@ def render_quiz():
                     # rejects reward writes under RLS.
                     stars_won = score
                     reward_saved = False
+                    # NesaMate: bintang sesi tetap tercatat.
+                    record_nesamate_stars(
+                        score, category=category, chapter_id=1, quiz_score=score
+                    )
 
                 st.session_state["last_quiz_reward_saved"] = reward_saved
                 st.session_state["last_quiz_stars_won"] = stars_won
@@ -404,53 +404,8 @@ def render_quiz():
 
                 user["stars"] = st.session_state["user_stars"]
 
-                # ==========================================
-                # NESAMATE: EVENT COMPLETED
-                # ==========================================
-
-                nesa_user = st.session_state.get("nesa_user")
-
-                if (
-                    nesa_user
-                    and not st.session_state.get("nesa_completed_sent", False)
-                ):
-
-                    start_time = st.session_state.get(
-                        "nesa_start_ts",
-                        time.time(),
-                    )
-
-                    duration_s = max(
-                        0,
-                        int(time.time() - start_time),
-                    )
-
-                    # Score percentage: 0-100
-                    final_score = round(
-                        (score / total_questions) * 100
-                    ) if total_questions > 0 else 0
-
-                    event_id = generate_event_id("completed")
-
-                    result = send_nesamate_event(
-                        visitor_id=nesa_user["visitor_id"],
-                        event_type="completed",
-                        event_id=event_id,
-                        score=final_score,
-                        duration_s=duration_s,
-                    )
-
-                    if result is not None:
-
-                        st.session_state["nesa_completed_sent"] = True
-                        st.session_state["nesa_completed_event_id"] = event_id
-
-                    else:
-
-                        st.warning(
-                            "Hasil kuis berhasil disimpan di BIOVA, "
-                            "tetapi belum berhasil dikirim ke NesaMate."
-                        )
+                # NesaMate: event completed dikirim oleh
+                # sync_nesamate_completion saat bintang mencapai 5.
 
                 navigate_to("quiz_result")
 

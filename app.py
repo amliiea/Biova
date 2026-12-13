@@ -165,7 +165,11 @@ def handle_nesamate_login():
 
     # Simpan identitas NesaMate
     st.session_state["nesa_user"] = visitor
-    st.session_state["nesa_start_ts"] = time.time()
+    st.session_state["mode"] = "nesamate"
+    st.session_state["nesa_stars"] = {visitor["visitor_id"]: 0}
+    st.session_state["nesa_session_id"] = None
+    st.session_state.pop("nesa_start_attempted", None)
+    st.session_state.pop("nesa_start_ts", None)
     st.session_state["nesa_started_sent"] = False
     st.session_state["nesa_completed_sent"] = False
 
@@ -183,18 +187,8 @@ def handle_nesamate_login():
     set_language(user_data.get("language", "id"))
     _write_query_page("welcome")
 
-    # Kirim event started
-    event_id = generate_event_id("started")
-
-    result = send_nesamate_event(
-        visitor_id=visitor["visitor_id"],
-        event_type="started",
-        event_id=event_id,
-    )
-
-    if result is not None:
-        st.session_state["nesa_started_sent"] = True
-        st.session_state["nesa_started_event_id"] = event_id
+    # Event started dikirim saat aktivitas pertama yang menghasilkan
+    # bintang (services.game_service.ensure_nesamate_started).
 
     st.rerun()
 
@@ -260,6 +254,7 @@ def main():
             if success:
                 st.session_state["authenticated_user"] = user_data
                 st.session_state["user_stars"] = user_data["stars"]
+                st.session_state["mode"] = "manual"
                 selected_language = st.session_state.get("language")
                 if not st.session_state.get("_language_explicit"):
                     selected_language = user_data.get("language", "id")

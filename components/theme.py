@@ -3008,6 +3008,18 @@ def apply_theme():
     .st-key-biova-welcome-content .st-key-btn_welcome_login {{
         margin-top: 24px !important;
     }}
+    /* Tombol Masuk/Daftar selalu di atas maskot (maskot position: fixed). */
+    .st-key-biova-welcome-content .st-key-btn_welcome_login,
+    .st-key-biova-welcome-content .st-key-btn_welcome_register {{
+        position: relative !important;
+        z-index: 3 !important;
+    }}
+    /* Layar pendek (laptop/bingkai HP): naikkan teks agar tombol tidak tertutup maskot. */
+    @media (max-height: 760px) {{
+        .st-key-biova-welcome-content [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {{
+            padding-top: 40px !important;
+        }}
+    }}
     .st-key-biova-welcome-content .st-key-btn_welcome_login :is(div.stButton, [data-testid="stButton"]) > button,
     .st-key-biova-welcome-content .st-key-btn_welcome_register :is(div.stButton, [data-testid="stButton"]) > button {{
         min-height: 58px !important;

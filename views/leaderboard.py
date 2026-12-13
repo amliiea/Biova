@@ -26,6 +26,59 @@ from services.supabase_client import get_supabase_client
 _AVATAR_SIZE = 96
 
 
+# =========================================================
+# SUMBER DATA: mode "nesamate" -> NesaMate, mode "manual" -> Supabase
+# =========================================================
+
+def _is_nesamate_mode() -> bool:
+    return st.session_state.get("mode") == "nesamate"
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def _nesamate_leaders() -> list:
+    """Leaderboard NesaMate dalam format baris yang sama dengan Supabase."""
+    from services.backend_flow.nesamate_client import (
+        get_leaderboard as get_nesamate_leaderboard,
+    )
+
+    rows = []
+    for index, entry in enumerate(get_nesamate_leaderboard() or [], start=1):
+        if not isinstance(entry, dict):
+            continue
+        try:
+            score = float(entry.get("score") or 0)
+        except (TypeError, ValueError):
+            score = 0
+        rows.append({
+            "rank": int(entry.get("rank") or index),
+            "user_id": str(entry.get("visitor_id") or ""),
+            "username": str(entry.get("display_name") or "?"),
+            # Hanya tampilan: score NesaMate = bintang x 10.
+            "stars": int(round(score / 10)),
+            "profile_photo_path": None,
+        })
+    return rows
+
+
+def _leaders_for_mode() -> list:
+    """Baris leaderboard sesuai mode login."""
+    if _is_nesamate_mode():
+        return _nesamate_leaders()
+    return get_leaderboard(limit=None)
+
+
+def _my_leader_id(user) -> str:
+    """Id pengguna sekarang, untuk menyorot barisnya (dibandingkan sebagai teks)."""
+    if _is_nesamate_mode():
+        nesa_user = st.session_state.get("nesa_user") or {}
+        return str(nesa_user.get("visitor_id") or "")
+    return str((user or {}).get("id") or "")
+
+
+def _is_my_row(row, my_id: str) -> bool:
+    return bool(my_id) and str(row.get("user_id")) == my_id
+
+
 def _shrink_avatar(raw: bytes) -> str:
     """Downscale a profile photo to a small avatar and return base64 PNG."""
     try:
@@ -75,6 +128,10 @@ def _fetch_avatars_parallel(jobs: tuple) -> dict:
 def _prefetch_avatars(leaders, current_user_id: int) -> dict:
     """Fetch all avatars in parallel instead of one network round trip per row."""
     avatars: dict = {}
+
+    # Mode NesaMate: tidak ada foto profil, avatar memakai inisial.
+    if _is_nesamate_mode():
+        return avatars
 
     # Foto pengguna sendiri tetap lewat get_profile_photo_path, yang cache-nya
     # dibersihkan saat foto diganti, agar perubahan langsung terlihat.
@@ -144,7 +201,7 @@ def render_leaderboard():
 
     # Ambil data leaderboard.
     try:
-        leaders = get_leaderboard(limit=None)
+        leaders = _leaders_for_mode()
     except Exception as error:
         st.error("Gagal memuat papan peringkat. Silakan coba kembali.")
         print(f"[BIOVA LEADERBOARD ERROR] {error}")
@@ -157,6 +214,7 @@ def render_leaderboard():
         return
 
     avatars = _prefetch_avatars(leaders, int(user["id"]))
+    my_id = _my_leader_id(user)
 
     leaders_by_rank = {
         int(row["rank"]): row
@@ -209,9 +267,7 @@ def render_leaderboard():
             )
             continue
 
-        is_me = (
-            int(row["user_id"]) == int(user["id"])
-        )
+        is_me = _is_my_row(row, my_id)
 
         if is_me:
             slot_class += " biova-leaderboard-podium-slot--me"
@@ -246,9 +302,7 @@ def render_leaderboard():
 
     for page_index, row in enumerate(leaders):
 
-        is_me = (
-            int(row["user_id"]) == int(user["id"])
-        )
+        is_me = _is_my_row(row, my_id)
 
         rank = int(row["rank"])
 
