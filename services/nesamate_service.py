@@ -97,6 +97,7 @@ def send_nesamate_event(
     event_id,
     score=None,
     duration_s=None,
+    payload=None,
 ):
     """
     Mengirim event ke NesaMate.
@@ -118,7 +119,8 @@ def send_nesamate_event(
         "score": score,
         "duration_s": duration_s,
         "payload": {
-            "source": "streamlit"
+            "source": "streamlit",
+            **(payload or {}),
         },
     }
 

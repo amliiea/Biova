@@ -15,7 +15,7 @@ from services.game_service import (
     sync_nesamate_completion,
 )
 from services.leaderboard_service import get_leaderboard
-from views.leaderboard import _prefetch_avatars
+from views.leaderboard import _leaders_for_mode, _prefetch_avatars
 from services.profile_service import (
     get_profile_photo_base64,
     get_profile_photo_path,
@@ -92,7 +92,7 @@ def get_avatar_html(user_id: int, username: str) -> str:
 def render_profile_leaderboard():
 
     try:
-        leaders = get_leaderboard(limit=None)
+        leaders = _leaders_for_mode()
     except Exception as error:
         print(f"Gagal mengambil leaderboard: {error}")
         return
@@ -112,12 +112,15 @@ def render_profile_leaderboard():
 
     for row in leaders:
         username = str(row.get("username") or "?")
-        user_id = int(row.get("user_id"))
+        user_id = row.get("user_id")
         rank = int(row.get("rank") or 0)
         stars = int(row.get("stars") or 0)
 
         avatar = ""
-        photo_data = avatars.get(user_id)
+        try:
+            photo_data = avatars.get(int(user_id))
+        except (TypeError, ValueError):
+            photo_data = None
 
         if photo_data:
             avatar = (

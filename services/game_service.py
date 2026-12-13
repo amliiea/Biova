@@ -2,6 +2,7 @@
 
 from typing import Any, Dict, List, Optional
 import time
+import uuid
 
 import streamlit as st
 
@@ -193,85 +194,168 @@ def get_user_stats(
 
 
 # =========================================================
-# NESAMATE POS 2 COMPLETION
+# NESAMATE POS 2 (mode "nesamate")
 # =========================================================
 
-def sync_nesamate_completion(
-    user_id: int,
-    stars: Optional[int] = None,
-) -> bool:
-    """
-    Mengirim event completed ke NesaMate ketika pengguna
-    NesaMate mencapai minimal 5 bintang BIOVA.
+def _nesa_visitor_id() -> Optional[str]:
+    """visitor_id bila sesi ini masuk lewat NesaMate, selain itu None."""
+    if st.session_state.get("mode") != "nesamate":
+        return None
+    nesa_user = st.session_state.get("nesa_user") or {}
+    return nesa_user.get("visitor_id") or None
 
-    Menggunakan event_id tetap agar pengiriman ulang
-    dapat dikenali sebagai event yang sama oleh server.
-    """
 
-    nesa_user = st.session_state.get("nesa_user")
+def _nesa_session_id() -> str:
+    session_id = st.session_state.get("nesa_session_id")
+    if not session_id:
+        session_id = uuid.uuid4().hex
+        st.session_state["nesa_session_id"] = session_id
+    return session_id
 
-    # Hanya berlaku untuk pengguna yang masuk melalui NesaMate.
-    if not nesa_user:
-        return False
 
-    # Jika sudah berhasil dikirim pada sesi ini, tidak perlu kirim lagi.
-    if st.session_state.get("nesa_completed_sent"):
-        return True
-
-    # Ambil jumlah bintang terbaru jika belum diberikan.
-    if stars is None:
-        stats = get_user_stats(user_id)
-        stars = stats["stars"]
-
-    stars = int(stars)
-
-    # Belum memenuhi syarat penyelesaian.
-    if stars < NESAMATE_COMPLETION_STARS:
-        return False
-
-    visitor_id = nesa_user.get("visitor_id")
-
-    if not visitor_id:
-        return False
-
-    # ID stabil untuk mencegah event completed ganda.
-    event_id = f"biova-{visitor_id}-completed-5-stars"
-
-    # Hitung durasi sejak pengguna masuk melalui NesaMate.
-    start_ts = st.session_state.get("nesa_start_ts")
-
-    if start_ts is not None:
-        duration = max(
-            0,
-            int(time.time() - float(start_ts)),
-        )
-    else:
-        duration = None
-
+def _nesa_send(visitor_id, event_type, event_id, **kwargs) -> bool:
+    """Kirim event; kegagalan apa pun tidak membuat app error."""
     try:
         result = send_nesamate_event(
             visitor_id=visitor_id,
-            event_type="completed",
+            event_type=event_type,
             event_id=event_id,
-            score=NESAMATE_COMPLETION_STARS,
-            duration_s=duration,
+            **kwargs,
         )
+    except Exception as error:
+        print(f"Gagal mengirim event NesaMate {event_type}: {error}")
+        return False
+    if result is None:
+        return False
+    if isinstance(result, dict) and result.get("success") is False:
+        return False
+    return True
 
-        # Jangan menganggap respons gagal sebagai sukses.
-        if result is None:
-            return False
 
-        if isinstance(result, dict) and result.get("success") is False:
-            return False
+def ensure_nesamate_started(
+    category: Optional[str] = None,
+    chapter_id: Optional[int] = None,
+) -> bool:
+    """
+    Mengirim event started satu kali per sesi, saat bintang pertama
+    sesi itu didapat. event_id: biova-start-<session_id>.
+    """
+    visitor_id = _nesa_visitor_id()
+    if not visitor_id:
+        return False
 
-        st.session_state["nesa_completed_sent"] = True
-        st.session_state["nesa_completed_event_id"] = event_id
-
+    if st.session_state.get("nesa_started_sent"):
         return True
 
-    except Exception as error:
-        print(f"Gagal sinkronisasi completion NesaMate: {error}")
+    session_id = _nesa_session_id()
+    event_id = f"biova-start-{session_id}"
+
+    if "nesa_start_ts" not in st.session_state or not st.session_state.get(
+        "nesa_start_attempted"
+    ):
+        # Durasi sesi dihitung sejak bintang pertama.
+        st.session_state["nesa_start_ts"] = time.time()
+        st.session_state["nesa_start_attempted"] = True
+
+    if not _nesa_send(
+        visitor_id,
+        "started",
+        event_id,
+        payload={"category": category, "chapter_id": chapter_id},
+    ):
         return False
+
+    st.session_state["nesa_started_sent"] = True
+    st.session_state["nesa_started_event_id"] = event_id
+    return True
+
+
+def record_nesamate_stars(
+    stars_gained: int,
+    category: Optional[str] = None,
+    chapter_id: Optional[int] = None,
+    quiz_score: Optional[int] = None,
+) -> None:
+    """Catat bintang sesi per visitor_id lalu kirim event bila perlu."""
+    visitor_id = _nesa_visitor_id()
+    stars_gained = int(stars_gained or 0)
+    if not visitor_id or stars_gained <= 0:
+        return
+
+    try:
+        nesa_stars = dict(st.session_state.get("nesa_stars", {}))
+        nesa_stars[visitor_id] = int(nesa_stars.get(visitor_id, 0)) + stars_gained
+        st.session_state["nesa_stars"] = nesa_stars
+        st.session_state["nesa_last_activity"] = {
+            "category": category,
+            "chapter_id": chapter_id,
+            "quiz_score": quiz_score,
+        }
+
+        ensure_nesamate_started(category, chapter_id)
+        sync_nesamate_completion(None)
+    except Exception as error:
+        print(f"Gagal memproses bintang NesaMate: {error}")
+
+
+def sync_nesamate_completion(
+    user_id: Optional[int] = None,
+    stars: Optional[int] = None,
+) -> bool:
+    """
+    Mengirim event completed ketika total bintang sesi NesaMate
+    mencapai 5. event_id: biova-done-<session_id>. Setelah terkirim,
+    sesi baru dimulai (session_id baru, hitungan bintang dari 0).
+    """
+    visitor_id = _nesa_visitor_id()
+    if not visitor_id:
+        return False
+
+    session_stars = int(st.session_state.get("nesa_stars", {}).get(visitor_id, 0))
+    if session_stars < NESAMATE_COMPLETION_STARS:
+        return bool(st.session_state.get("nesa_completed_sent"))
+
+    # Event started harus terkirim sebelum completed.
+    activity = st.session_state.get("nesa_last_activity") or {}
+    ensure_nesamate_started(activity.get("category"), activity.get("chapter_id"))
+
+    session_id = _nesa_session_id()
+    event_id = f"biova-done-{session_id}"
+
+    start_ts = st.session_state.get("nesa_start_ts")
+    duration = (
+        max(0, int(time.time() - float(start_ts)))
+        if start_ts is not None
+        else None
+    )
+
+    if not _nesa_send(
+        visitor_id,
+        "completed",
+        event_id,
+        score=session_stars * 10,
+        duration_s=duration,
+        payload={
+            "category": activity.get("category"),
+            "chapter_id": activity.get("chapter_id"),
+            "quiz_score": activity.get("quiz_score"),
+            "stars_awarded": session_stars,
+        },
+    ):
+        return False
+
+    st.session_state["nesa_completed_sent"] = True
+    st.session_state["nesa_completed_event_id"] = event_id
+
+    # Mulai sesi baru.
+    nesa_stars = dict(st.session_state.get("nesa_stars", {}))
+    nesa_stars[visitor_id] = 0
+    st.session_state["nesa_stars"] = nesa_stars
+    st.session_state["nesa_session_id"] = uuid.uuid4().hex
+    st.session_state["nesa_started_sent"] = False
+    st.session_state.pop("nesa_start_attempted", None)
+    st.session_state.pop("nesa_start_ts", None)
+    return True
 
 
 # =========================================================
@@ -281,6 +365,7 @@ def sync_nesamate_completion(
 def award_upload_star(
     user_id: int,
     image_hash: str,
+    category: Optional[str] = None,
 ) -> bool:
     """Memberikan satu bintang untuk upload yang valid."""
 
@@ -291,8 +376,9 @@ def award_upload_star(
         1,
     )
 
-    # Periksa pencapaian POS 2 setelah aktivitas upload.
-    sync_nesamate_completion(user_id)
+    # NesaMate: catat bintang sesi dan kirim event bila perlu.
+    if awarded:
+        record_nesamate_stars(1, category=category)
 
     return awarded
 
@@ -380,8 +466,13 @@ def award_quiz_rewards(
         if awarded:
             new_stars += 1
 
-    # Periksa pencapaian POS 2 setelah seluruh reward kuis disimpan.
-    sync_nesamate_completion(user_id)
+    # NesaMate: catat bintang sesi dan kirim event bila perlu.
+    record_nesamate_stars(
+        new_stars,
+        category=category,
+        chapter_id=chapter_id,
+        quiz_score=score,
+    )
 
     return new_stars
 
