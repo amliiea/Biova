@@ -269,15 +269,27 @@ def render_profile():
         navigate_to("login")
         return
 
-    user_id = int(user["id"])
-    username = str(user.get("username") or "BIOVA")
-    email = str(user.get("email") or "")
+    user_id = int(user.get("id") or 0)
+    is_nesamate = st.session_state.get("mode") == "nesamate"
 
-    stats = get_user_stats(user_id)
+    if is_nesamate:
+        # Mode NesaMate: hanya display_name dan bintang dari session_state,
+        # tanpa email, foto, atau query ke Supabase.
+        visitor_id = str(st.session_state.get("visitor_id") or "")
+        username = str(st.session_state.get("display_name") or "BIOVA")
+        email = ""
+        stats = {
+            "stars": int(
+                st.session_state.get("nesa_total_stars", {}).get(visitor_id, 0)
+            )
+        }
+        # Kirim ulang completed bila sebelumnya gagal (pakai hitungan sesi).
+        sync_nesamate_completion(None)
+    else:
+        username = str(user.get("username") or "BIOVA")
+        email = str(user.get("email") or "")
 
-    # Sinkronisasi NesaMate mulai 5 bintang.
-    if st.session_state.get("nesa_user") and stats["stars"] >= 5:
-        sync_nesamate_completion(user_id, stats["stars"])
+        stats = get_user_stats(user_id)
 
     render_home_nav(current_active="profile")
 
@@ -296,7 +308,18 @@ def render_profile():
             )
 
             with avatar_col:
-                st.html(get_avatar_html(user_id, username))
+                if is_nesamate:
+                    initials = (
+                        "".join(part[0] for part in username.split()[:2]).upper()
+                        or "?"
+                    )
+                    st.html(
+                        '<div class="biova-profile-avatar biova-profile-avatar--fallback">'
+                        f'{html.escape(initials)}'
+                        '</div>'
+                    )
+                else:
+                    st.html(get_avatar_html(user_id, username))
 
             with info_col:
                 st.html(
@@ -307,7 +330,7 @@ def render_profile():
                 )
 
             with edit_col:
-                if st.button(
+                if not is_nesamate and st.button(
                     "Ubah Foto Profil",
                     key="profile_photo_edit_toggle",
                     use_container_width=True,
@@ -318,7 +341,7 @@ def render_profile():
                     st.rerun()
 
         # PHOTO EDITOR
-        if st.session_state.get("profile_edit_photo", False):
+        if not is_nesamate and st.session_state.get("profile_edit_photo", False):
 
             st.html(_PHOTO_EDITOR_CSS)
 
@@ -431,7 +454,6 @@ def render_profile():
                 st.session_state.pop("nesa_mission_popup_shown", None)
 
                 navigate_to("welcome")
-                st.rerun()
 
         # BACK TO NESAMATE
         nesa_user = st.session_state.get("nesa_user")

@@ -50,6 +50,12 @@ def _load_transparent_png_base64(path_str: str, threshold: int = 245, max_size: 
         return raw_uri
 
 
+@st.cache_data(show_spinner=False, max_entries=4)
+def _file_base64(path_str: str, mtime_ns: int) -> str:
+    """Base64 isi file, dibaca sekali (bukan tiap rerun)."""
+    return base64.b64encode(Path(path_str).read_bytes()).decode("ascii")
+
+
 def render_welcome():
     """Renders the landing Welcome screen."""
 
@@ -477,7 +483,7 @@ def render_welcome():
     )
 
     mascot_data = (
-        base64.b64encode(mascot_path.read_bytes()).decode("ascii")
+        _file_base64(str(mascot_path), mascot_path.stat().st_mtime_ns)
         if mascot_path.is_file()
         else ""
     )
