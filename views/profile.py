@@ -460,12 +460,72 @@ def render_profile():
         nesa_user = st.session_state.get("nesa_user")
 
         if nesa_user and st.session_state.get("mode") == "nesamate":
-            st.link_button(
-                "🌿  Kembali ke NesaMate",
-                NESAMATE_HOME_URL,
-                use_container_width=True,
-                type="secondary",
+            # Bentuk sama dengan tombol "Keluar dari Akun", warna hijau BIOVA.
+            st.markdown(
+                """
+                <style>
+                .st-key-biova-profile-nesamate a {
+                    position: relative !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: flex-start !important;
+                    width: 100% !important;
+                    min-height: 58px !important;
+                    margin: 10px 0 4px !important;
+                    padding: 10px 18px 10px 72px !important;
+                    border: 0 !important;
+                    border-radius: 999px !important;
+                    background: #E3ECDD !important;
+                    color: #263B28 !important;
+                    font-size: 25px !important;
+                    font-weight: 800 !important;
+                    text-align: left !important;
+                    text-decoration: none !important;
+                    box-shadow: none !important;
+                }
+                .st-key-biova-profile-nesamate a:hover {
+                    background: #D6E4CE !important;
+                }
+                .st-key-biova-profile-nesamate a::before {
+                    content: "";
+                    position: absolute !important;
+                    left: 22px !important;
+                    top: 50% !important;
+                    width: 24px !important;
+                    height: 24px !important;
+                    transform: translateY(-50%) !important;
+                    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2350654B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4H5v16h6'/%3E%3Cpath d='M21 12H9m4-4-4 4 4 4'/%3E%3C/svg%3E") !important;
+                }
+                .st-key-biova-profile-nesamate a p {
+                    position: absolute !important;
+                    left: 72px !important;
+                    top: 50% !important;
+                    width: calc(100% - 88px) !important;
+                    margin: 0 !important;
+                    transform: translateY(-50%) !important;
+                    text-align: left !important;
+                    color: #263B28 !important;
+                    font-size: inherit !important;
+                    font-weight: 800 !important;
+                }
+                @media (max-width: 360px) {
+                    .st-key-biova-profile-nesamate a { padding-left: 60px !important; }
+                    .st-key-biova-profile-nesamate a p {
+                        left: 60px !important;
+                        width: calc(100% - 72px) !important;
+                    }
+                }
+                </style>
+                """,
+                unsafe_allow_html=True,
             )
+            with st.container(key="biova-profile-nesamate"):
+                st.link_button(
+                    "Kembali ke NesaMate",
+                    NESAMATE_HOME_URL,
+                    use_container_width=True,
+                    type="secondary",
+                )
 
     # =====================================================
     # LEADERBOARD
