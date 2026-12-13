@@ -10,10 +10,7 @@ def log_performance(label: str, start_time: float):
 # Konfigurasi Integrasi NesaMate
 NESAMATE_API = "https://nesamate.vercel.app/api"
 
-NESAMATE_POS_KEY = st.secrets.get(
-    "NESAMATE_POS_KEY",
-    "nesa-pos-2-secret-key"
-)
+NESAMATE_POS_KEY = st.secrets.get("NESAMATE_POS_KEY", "")
 
 NESAMATE_HOME_URL = "https://nesamate.vercel.app"
 
@@ -52,6 +49,26 @@ def _redirect_wide_screens_to_phone_frame() -> None:
             """
             <script>
             (function () {
+              // Tombol "Kembali ke NesaMate" (st.link_button) dibuka di tab yang
+              // sama (keluar dari bingkai HP), bukan tab baru. Tampilan tidak berubah.
+              try {
+                var doc = window.parent.document;
+                if (!window.parent.__biovaNesaLinks) {
+                  window.parent.__biovaNesaLinks = true;
+                  var fix = function () {
+                    var links = doc.querySelectorAll('a[href^="https://nesamate.vercel.app"]');
+                    for (var i = 0; i < links.length; i++) {
+                      if (links[i].target !== "_top") {
+                        links[i].target = "_top";
+                        links[i].removeAttribute("rel");
+                      }
+                    }
+                  };
+                  fix();
+                  new window.parent.MutationObserver(fix).observe(doc.body, { childList: true, subtree: true });
+                }
+              } catch (e) { /* abaikan */ }
+
               try {
                 var app = window.parent;  // jendela aplikasi Streamlit
                 var frame = app.frameElement;
@@ -105,6 +122,34 @@ def _preload_app_shell() -> None:
     )
 
 
+@st.cache_resource(show_spinner=False)
+def _warm_up_models() -> bool:
+    """Muat TensorFlow + model identifikasi di latar belakang sekali per server,
+    supaya unggah foto pertama tidak menunggu model dimuat (~7 detik)."""
+    import io
+    import threading
+
+    def _run():
+        # Beri waktu halaman pertama tampil dulu sebelum TensorFlow dimuat.
+        time.sleep(3)
+        try:
+            from PIL import Image
+            from services.backend_flow.classification import classify_image
+
+            buf = io.BytesIO()
+            Image.new("RGB", (224, 224), (120, 160, 110)).save(buf, "JPEG")
+            for category in ("hewan", "tumbuhan"):
+                try:
+                    classify_image(category, buf.getvalue())
+                except Exception as error:
+                    print(f"[BIOVA WARMUP] {category}: {error}")
+        except Exception as error:
+            print(f"[BIOVA WARMUP] {error}")
+
+    threading.Thread(target=_run, name="biova-model-warmup", daemon=True).start()
+    return True
+
+
 @st.cache_resource
 def _init_db_cached() -> bool:
     init_db()
@@ -141,7 +186,7 @@ _LOGIN_SESSION_KEYS = (
     "nesa_start_attempted", "nesa_start_ts", "nesa_last_activity",
     "nesa_started_sent", "nesa_started_event_id",
     "nesa_completed_sent", "nesa_completed_event_id",
-    "nesa_mission_popup_shown", "nesa_token_failed",
+    "nesa_mission_popup_shown", "nesa_token_failed", "nesa_done_popup_pending",
     "completed_quizzes", "quiz_sessions", "quiz_q_index", "quiz_start_error",
     "last_quiz_reward_saved", "last_quiz_stars_won",
     "last_quiz_final_score", "last_quiz_total_questions",
@@ -248,6 +293,7 @@ def main():
     """Main routing and state management loop."""
     # New run: allow the theme stylesheet to be sent once again.
     st.session_state["_biova_theme_applied"] = False
+    st.session_state["_biova_mission_popup_open"] = False
     _preload_app_shell()
     _redirect_wide_screens_to_phone_frame()
 
@@ -256,6 +302,7 @@ def main():
     perf_start = time.perf_counter()
     _init_db_cached()
     log_performance("init_db", perf_start)
+    _warm_up_models()
 
     perf_start = time.perf_counter()
     init_language()
@@ -361,6 +408,10 @@ def main():
     perf_start = time.perf_counter()
     view_func()
     log_performance(f"render_{current_page}", perf_start)
+
+    # Pop-up "Misi Selesai" untuk pengguna NesaMate yang baru mencapai 5 bintang.
+    from views.dashboard import show_nesamate_done_popup_if_pending
+    show_nesamate_done_popup_if_pending()
 
 
 if __name__ == "__main__":

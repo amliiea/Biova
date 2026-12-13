@@ -101,7 +101,12 @@ def render_quiz():
     local_completed = st.session_state.get("completed_quizzes", {})
 
     try:
-        already_completed = is_quiz_completed(user["id"], category)
+        # Mode NesaMate: status kuis hanya dari sesi ini (completed_quizzes).
+        already_completed = (
+            False
+            if st.session_state.get("mode") == "nesamate"
+            else is_quiz_completed(user["id"], category)
+        )
     except Exception:
         already_completed = bool(
             local_completed.get(f"{int(user['id'])}:{category}")
