@@ -191,6 +191,44 @@ def _prefetch_avatars(leaders, current_user_id: int) -> dict:
 
 
 
+def prefetch_leaderboard_in_background(user_id) -> None:
+    """Isi cache leaderboard/foto di latar belakang (maks. sekali per 55 detik
+    per sesi), agar kunjungan pertama ke Peringkat/Profil tidak menunggu jaringan."""
+    import threading
+    import time as _time
+
+    now = _time.time()
+    if now - float(st.session_state.get("_biova_prefetch_ts", 0)) < 55:
+        return
+    st.session_state["_biova_prefetch_ts"] = now
+    nesamate = _is_nesamate_mode()
+
+    def _run():
+        try:
+            if nesamate:
+                _nesamate_leaders()
+                return
+            from services.game_service import get_user_stats, is_quiz_completed
+
+            uid = int(user_id or 0)
+            leaders = get_leaderboard(limit=None)
+            jobs = tuple(sorted(
+                (int(row["user_id"]), str(row["profile_photo_path"]))
+                for row in leaders
+                if row.get("profile_photo_path") and int(row["user_id"]) != uid
+            ))
+            _fetch_avatars_parallel(jobs)
+            if uid:
+                get_profile_photo_path(uid)
+                get_user_stats(uid)
+                for category in ("hewan", "tumbuhan"):
+                    is_quiz_completed(uid, category)
+        except Exception as error:
+            print(f"[BIOVA PREFETCH] {error}")
+
+    threading.Thread(target=_run, name="biova-prefetch", daemon=True).start()
+
+
 def _leader_avatar(row, size_class="", avatars=None):
     """Render user avatar from the prefetched profile photos."""
 
@@ -235,6 +273,37 @@ def render_leaderboard():
     # Header dan navigasi utama.
     render_header(show_stars=True, show_nav=False)
     render_home_nav(current_active="leaderboard")
+
+    # Papan peringkat memperbarui dirinya sendiri (lihat fragment di bawah).
+    st.session_state["_lb_fragment_runs"] = 0
+    _render_leaderboard_board()
+
+    render_bottom_nav(current_active="leaderboard")
+
+
+# Hanya bagian papan peringkat yang dijalankan ulang setiap 10 detik selama
+# halaman Peringkat terbuka; header, menu, dan bagian lain tidak dimuat ulang.
+@st.fragment(run_every=10)
+def _render_leaderboard_board():
+    """Podium + daftar peringkat dengan data terbaru."""
+
+    user = st.session_state.get("authenticated_user")
+
+    if not user:
+        return
+
+    # Pembaruan otomatis (bukan pemuatan halaman): ambil data segar dari
+    # server. Cache ikut terisi data terbaru, jadi halaman lain juga terbaru.
+    runs = int(st.session_state.get("_lb_fragment_runs", 0))
+    st.session_state["_lb_fragment_runs"] = runs + 1
+    if runs > 0:
+        try:
+            if _is_nesamate_mode():
+                _nesamate_leaders.clear()
+            else:
+                get_leaderboard.clear()
+        except Exception:
+            pass
 
     # Ambil data leaderboard.
     try:
@@ -398,5 +467,3 @@ def render_leaderboard():
         st.html(leaderboard_html)
     else:
         st.markdown(leaderboard_html, unsafe_allow_html=True)
-
-    render_bottom_nav(current_active="leaderboard")

@@ -19,6 +19,18 @@ def navigate_to(page: str, **kwargs):
     st.rerun()
 
 
+def _go_to_page(page: str, state_updates: dict[str, object] | None = None) -> None:
+    """Callback tombol navigasi: pindah halaman SEBELUM script dijalankan,
+    sehingga satu klik hanya merender halaman tujuan (tanpa st.rerun kedua)."""
+    st.session_state["current_page"] = page
+    try:
+        st.query_params["page"] = page
+    except Exception:
+        pass
+    for k, v in (state_updates or {}).items():
+        st.session_state[k] = v
+
+
 def render_back_icon_button(target_page: str, key: str, label: str, state_updates: dict[str, object] | None = None):
     """Render the shared icon-only back button and navigate on click."""
     with st.container(key="biova-back-icon"):
@@ -29,8 +41,10 @@ def render_back_icon_button(target_page: str, key: str, label: str, state_update
             icon=":material/chevron_left:",
             icon_position="left",
             use_container_width=False,
+            on_click=_go_to_page,
+            args=(target_page, state_updates),
         ):
-            navigate_to(target_page, **(state_updates or {}))
+            pass
 
 
 def render_back_button(
@@ -101,5 +115,11 @@ def render_home_nav(current_active: str = "dashboard"):
         for column, (key, label, page, matching_pages) in zip(columns, items):
             with column:
                 active = current_page in matching_pages
-                if st.button(label, key=f"home_nav_{key}", type="primary" if active else "secondary", width="stretch") and not active:
-                    navigate_to(page)
+                st.button(
+                    label,
+                    key=f"home_nav_{key}",
+                    type="primary" if active else "secondary",
+                    width="stretch",
+                    on_click=None if active else _go_to_page,
+                    args=None if active else (page,),
+                )
