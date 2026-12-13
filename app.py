@@ -131,15 +131,50 @@ def _write_query_page(page: str) -> None:
         if current != page:
             st.experimental_set_query_params(page=page)
 
-def handle_nesamate_login():
-    """Menangani auto-login pengguna dari NesaMate."""
+# Key sesi login yang dibersihkan setiap kali masuk lewat token NesaMate,
+# agar sesi login manual/akun lama tidak ikut terpakai.
+_LOGIN_SESSION_KEYS = (
+    "authenticated_user", "is_authenticated", "user_stars",
+    "user_id", "email", "username",
+    "mode", "visitor_id", "display_name",
+    "nesa_user", "nesa_stars", "nesa_total_stars", "nesa_session_id",
+    "nesa_start_attempted", "nesa_start_ts", "nesa_last_activity",
+    "nesa_started_sent", "nesa_started_event_id",
+    "nesa_completed_sent", "nesa_completed_event_id",
+    "nesa_mission_popup_shown", "nesa_token_failed",
+    "completed_quizzes", "quiz_sessions", "quiz_q_index", "quiz_start_error",
+    "last_quiz_reward_saved", "last_quiz_stars_won",
+    "last_quiz_final_score", "last_quiz_total_questions",
+    "profile_edit_photo",
+)
 
-    if st.session_state.get("nesa_user"):
-        return
+
+def _clear_login_session() -> None:
+    for key in _LOGIN_SESSION_KEYS:
+        st.session_state.pop(key, None)
+    st.session_state["authenticated_user"] = None
+    st.session_state["is_authenticated"] = False
+    st.session_state["user_stars"] = 0
+
+
+def handle_nesamate_login():
+    """Menangani auto-login pengguna dari NesaMate.
+
+    Setiap ada ?t=<token>, sesi lama (login manual atau sesi NesaMate
+    sebelumnya) selalu ditimpa.
+    """
 
     token = st.query_params.get("t")
 
     if not token:
+        return
+
+    # Token yang sama sudah diverifikasi di sesi ini: jangan panggil API lagi.
+    if (
+        token == st.session_state.get("nesa_verified_token")
+        and st.session_state.get("mode") == "nesamate"
+    ):
+        st.query_params.pop("t", None)
         return
 
     # Verifikasi token ke NesaMate
@@ -148,35 +183,52 @@ def handle_nesamate_login():
     # Hapus token dari URL tanpa menghapus parameter page
     st.query_params.pop("t", None)
 
-    if not visitor:
-        st.error("Sesi NesaMate tidak valid atau sudah kedaluwarsa.")
+    # Sesi lama tidak boleh dipakai, baik token berhasil maupun gagal.
+    _clear_login_session()
+
+    if not visitor or not visitor.get("visitor_id"):
+        st.session_state["nesa_token_failed"] = True
         return
 
-    # Hubungkan akun NesaMate dengan akun BIOVA
+    visitor_id = str(visitor["visitor_id"])
+    display_name = str(
+        visitor.get("display_name") or "Penjelajah BIOVA"
+    ).strip() or "Penjelajah BIOVA"
+
+    # Akun BIOVA tetap dibutuhkan halaman lain (kuis, scan) untuk menyimpan
+    # progres. Identitas yang ditampilkan tetap milik NesaMate.
     success, user_data, message = get_or_create_nesamate_user(
-        visitor_id=visitor["visitor_id"],
-        email=visitor["email"],
-        display_name=visitor["display_name"],
+        visitor_id=visitor_id,
+        email=visitor.get("email"),
+        display_name=display_name,
     )
 
-    if not success:
-        st.error(message)
-        return
+    if not success or not user_data:
+        print(f"[BIOVA NESAMATE] {message}")
+        user_data = {"id": 0, "language": "id"}
 
     # Simpan identitas NesaMate
-    st.session_state["nesa_user"] = visitor
+    st.session_state["nesa_verified_token"] = token
     st.session_state["mode"] = "nesamate"
-    st.session_state["nesa_stars"] = {visitor["visitor_id"]: 0}
+    st.session_state["visitor_id"] = visitor_id
+    st.session_state["display_name"] = display_name
+    st.session_state["nesa_user"] = {**visitor, "visitor_id": visitor_id,
+                                     "display_name": display_name}
+    st.session_state["nesa_stars"] = {visitor_id: 0}
+    st.session_state["nesa_total_stars"] = {visitor_id: 0}
     st.session_state["nesa_session_id"] = None
-    st.session_state.pop("nesa_start_attempted", None)
-    st.session_state.pop("nesa_start_ts", None)
     st.session_state["nesa_started_sent"] = False
     st.session_state["nesa_completed_sent"] = False
 
-    # Sinkronisasi sesi login BIOVA
-    st.session_state["authenticated_user"] = user_data
+    # Sinkronisasi sesi login BIOVA (tanpa email/bintang akun lama).
+    st.session_state["authenticated_user"] = {
+        **user_data,
+        "username": display_name,
+        "email": "",
+        "stars": 0,
+    }
     st.session_state["is_authenticated"] = True
-    st.session_state["user_stars"] = user_data["stars"]
+    st.session_state["user_stars"] = 0
     # Pengguna NesaMate tetap harus melewati onboarding.
     st.session_state["welcome_onboarded"] = False
     st.session_state["onboarding_step"] = 1
@@ -233,12 +285,21 @@ def main():
     handle_nesamate_login()
     log_performance("nesamate_login", perf_start)
 
+    # Token NesaMate ada tapi gagal diverifikasi: jangan pakai sesi lama.
+    if st.session_state.get("nesa_token_failed"):
+        if st.session_state.get("authenticated_user"):
+            # Pengguna sudah login manual setelahnya.
+            st.session_state.pop("nesa_token_failed", None)
+        else:
+            st.error("Buka BIOVA lewat NesaMate")
+
     # Streamlit returns from the identity provider to the app homepage in a new
     # session, so synchronize the OIDC identity before dispatching the route.
     oauth_user = st.user
     if (
         getattr(oauth_user, "is_logged_in", False)
         and not st.session_state.get("authenticated_user")
+        and not st.session_state.get("nesa_token_failed")
     ):
         provider_subject = oauth_user.get("sub")
         if not provider_subject:

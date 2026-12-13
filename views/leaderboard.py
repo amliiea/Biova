@@ -53,8 +53,8 @@ def _nesamate_leaders() -> list:
             "rank": int(entry.get("rank") or index),
             "user_id": str(entry.get("visitor_id") or ""),
             "username": str(entry.get("display_name") or "?"),
-            # Hanya tampilan: score NesaMate = bintang x 10.
-            "stars": int(round(score / 10)),
+            # Score NesaMate = jumlah bintang, tampil apa adanya.
+            "stars": int(round(score)),
             "profile_photo_path": None,
         })
     return rows

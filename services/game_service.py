@@ -286,6 +286,12 @@ def record_nesamate_stars(
         nesa_stars = dict(st.session_state.get("nesa_stars", {}))
         nesa_stars[visitor_id] = int(nesa_stars.get(visitor_id, 0)) + stars_gained
         st.session_state["nesa_stars"] = nesa_stars
+        # Total bintang NesaMate (tidak di-reset setelah completed),
+        # untuk ditampilkan di Profil.
+        totals = dict(st.session_state.get("nesa_total_stars", {}))
+        totals[visitor_id] = int(totals.get(visitor_id, 0)) + stars_gained
+        st.session_state["nesa_total_stars"] = totals
+        st.session_state["user_stars"] = totals[visitor_id]
         st.session_state["nesa_last_activity"] = {
             "category": category,
             "chapter_id": chapter_id,
@@ -333,7 +339,7 @@ def sync_nesamate_completion(
         visitor_id,
         "completed",
         event_id,
-        score=session_stars * 10,
+        score=session_stars,
         duration_s=duration,
         payload={
             "category": activity.get("category"),

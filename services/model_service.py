@@ -35,14 +35,19 @@ def get_model_path_for_category(category: str) -> Optional[Path]:
     return None
 
 
+@st.cache_data(show_spinner=False, max_entries=8)
+def _read_json_cached(path_str: str, mtime_ns: int) -> Any:
+    with open(path_str, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
 def get_label_config(category: str) -> Dict[str, Any]:
     """Reads the JSON label configuration for the category."""
     cat = category.lower()
     path = ANIMAL_LABEL_PATH if cat == "hewan" else PLANT_LABEL_PATH
     if path.exists():
         try:
-            with open(path, "r", encoding="utf-8") as f:
-                return json.load(f)
+            return _read_json_cached(str(path), path.stat().st_mtime_ns)
         except Exception:
             pass
     # Fallback default classes
